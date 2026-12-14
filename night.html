@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#17132E">
+<title>Mellow One Night</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="night.css?v=r79">
+</head>
+<body>
+<div id="stage" data-s="open">
+  <div id="sky"></div>
+  <div id="grain"></div>
+
+  <!-- R1 onboarding: four ways in, one ladder to find out who already owns mellow -->
+  <section class="scr ob" data-s="welcome">
+    <div class="pg-top"><div class="wl-mark" role="img" aria-label="mellow"><span class="wm-part wm-me"></span><span class="wm-bar wm-a"></span><span class="wm-bar wm-b"></span><span class="wm-part wm-ow"></span></div><button class="pg-skip" data-act="pgSkip">Skip</button></div>
+    <div class="pg-art" aria-hidden="true">
+      <div class="pg-a pg-a1 on"><i></i><i></i><i></i></div>
+      <div class="pg-a pg-a2"><span class="pg-tag pg-w"><svg viewBox="0 0 24 24"><rect x="7" y="6.5" width="10" height="11" rx="3"/><path d="M9 6.5 9.6 3h4.8l.6 3.5M9 17.5l.6 3.5h4.8l.6-3.5M12 9.5V12l1.6 1"/></svg><b>Your watch or phone</b></span><span class="pg-tag pg-n"><svg viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="16.5" rx="2.5"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg><b>How did you sleep?</b></span></div>
+      <div class="pg-a pg-a3"><span class="pg-tag pg-b"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l1 12h-15l1-12Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><b>mellow bedding</b></span><span class="pg-tag pg-d"><svg viewBox="0 0 24 24"><path d="M4 12.5V5.5A1.5 1.5 0 0 1 5.5 4h7l7.5 7.5-8 8L4 12.5Z"/><circle cx="8.5" cy="8.5" r="1.3"/></svg><b>App-only discounts</b></span></div>
+    </div>
+    <div class="pg-txt" aria-live="polite">
+      <div class="pg-t on"><h1 class="wl-h">Breathe, listen, drift off</h1><p class="sub">Slow breathing to settle in, then soothing sounds that fade once you're asleep.</p></div>
+      <div class="pg-t"><h1 class="wl-h">Get to know your sleep</h1><p class="sub">Track with your watch or phone, tell us how you slept each morning, and we'll spot what helps.</p></div>
+      <div class="pg-t"><h1 class="wl-h">Comfort, with perks</h1><p class="sub">Shop cloud-soft mellow bedding right here, with app-only discounts.</p></div>
+    </div>
+    <div class="pg-dots" role="tablist" aria-label="Welcome slides"><button role="tab" aria-label="Slide 1" aria-selected="true" class="on"></button><button role="tab" aria-label="Slide 2" aria-selected="false"></button><button role="tab" aria-label="Slide 3" aria-selected="false"></button></div>
+    <p class="wl-free">Free. No subscription.</p>
+    <p class="cta-note">Takes about a minute</p>
+    <p class="pg-in">Already have an account? <button data-act="pgSignin">Sign in</button></p>
+    <button class="cta" id="pgGo" data-act="pgNext">Next</button>
+  </section>
+
+  <section class="scr ob" data-s="update">
+    <div class="wl-mark" role="img" aria-label="mellow"><span class="wm-part wm-me"></span><span class="wm-bar wm-a"></span><span class="wm-bar wm-b"></span><span class="wm-part wm-ow"></span></div>
+    <h1>Same mellow,<br>softer look</h1>
+    <p class="sub">Your 14-night streak, check-ins and Reset Week progress are all still here.</p>
+    <ul class="newlist">
+      <li><b>Sounds that fade out</b><span>After 30, 45 or 60 minutes, with the phone locked</span></li>
+      <li><b>Breathe, then sleep</b><span>A few minutes of breathing that melts into sound</span></li>
+      <li><b>A home that knows the time</b><span>Tonight's plan before bed, the sound after</span></li>
+    </ul>
+    <button class="cta" data-act="next">Take a look</button>
+  </section>
+
+  <section class="scr ob" data-s="signin">
+    <div class="steps"></div>
+    <h1>Sign in to save your nights</h1>
+    <p class="sub" id="siSub">Use Apple or Google. There is no password to make.</p>
+    <p class="gets-h">Why we ask</p>
+    <ul class="gets">
+      <li><span class="g-ic"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></span><div><b>Your nights stay saved</b><span>Even if you change phones</span></div></li>
+      <li><span class="g-ic"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l1 12h-15l1-12Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg></span><div><b>We find your mellow order</b><span>If you bought from us with this email</span></div></li>
+      <li><span class="g-ic"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span><div><b>We only get your name and email</b><span>We never post anything</span></div></li>
+    </ul>
+    <div class="sso sso-bottom">
+      <button class="sso-b apple" data-act="sso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.5 1.3-2.6 0 0-2.5-1-2.5-3.6ZM14.1 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3Z"/></svg>Continue with Apple</button>
+      <button class="sso-b google" data-act="sso"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6Z"/></svg>Continue with Google</button>
+    </div>
+    <p class="fine si-fine"><u>Privacy policy</u></p>
+  </section>
+
+  <section class="scr ob" data-s="match">
+    <div class="steps"></div>
+    <div class="mt-check" aria-live="polite"><span class="spin" aria-hidden="true"></span><p>Looking for your mellow orders…</p></div>
+    <div class="mt-found">
+      <div class="mt-hero"><span class="mt-im" id="mtImg"></span><em class="mt-pill" id="mtTrial">Night 12 of your 30-night trial</em></div>
+      <p class="eyebrowless" id="mtKick">Signed in as maya.r@icloud.com</p>
+      <h1 id="mtH">Welcome back, Maya</h1>
+      <p class="sub" id="mtSub">We found your order, so your care guide is ready.</p>
+      <p class="mt-prod"><b id="mtProd">CloudAlign Pillow</b><span id="mtMeta">Ordered Oct 2</span></p>
+      <p class="gets-h">What you get</p><ul class="unlock"><li id="mtU1">Care tips for your CloudAlign</li><li>Check-ins during your trial</li></ul>
+      <button class="link mt-other" data-act="otherEmail">Not your order? Use another email</button>
+      <button class="cta" data-act="next">Continue</button>
+    </div>
+    <div class="mt-ask">
+      <p class="eyebrowless">Signed in as maya.r@icloud.com</p>
+      <h1>Have you bought mellow before?</h1>
+      <p class="sub">If you have, we show care tips for what you sleep on.</p>
+      <div class="opts">
+        <button class="opt" data-act="buySite"><span class="opt-ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m4.5 7 7.5 6 7.5-6"/></svg></span><span class="opt-t"><b>Yes, on mellowsleep.com</b><span>With a different email</span></span></button>
+        <button class="opt" data-act="buyStore"><span class="opt-ic"><svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 4.5h13L20 9.5"/><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0v-1Z"/><path d="M5.5 13.5V20h13v-6.5"/></svg></span><span class="opt-t"><b>Yes, somewhere else</b><span>Amazon, TikTok Shop, Target or Walmart</span></span></button>
+        <button class="opt" data-act="buyNone"><span class="opt-ic"><svg viewBox="0 0 24 24"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l2.5 2.5M15 15l2.5 2.5M6.5 17.5 9 15M15 9l2.5-2.5"/></svg></span><span class="opt-t"><b>Not yet</b><span>That's fine. Everything here is free.</span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="scr ob" data-s="order">
+    <div class="steps"></div>
+    <div class="or-form">
+      <h1 id="orH">Where did you buy it?</h1>
+      <p class="sub" id="orSub">Your order number shows it's yours. We only use it to find your order.</p>
+      <div class="stores" id="orStores" role="group" aria-label="Store"><button class="on">Amazon</button><button>TikTok Shop</button><button>Target</button><button>Walmart</button></div>
+      <label class="fld"><span id="orLbl">Order number</span><input id="orIn" value="113-4825590-6617043" autocomplete="off"></label>
+      <p class="fine" id="orHelp">In Amazon, go to Returns &amp; Orders and open the order. It starts with 3 digits.</p>
+      <div class="code" id="orCode" aria-label="6-digit code"><i>4</i><i>8</i><i>1</i><i>9</i><i>0</i><i>2</i></div>
+    </div>
+    <div class="or-ok">
+      <span class="ok-mark" aria-hidden="true"></span>
+      <h1>Found it</h1>
+      <div class="prod"><span class="prod-im"></span><div><b>CloudAlign Pillow</b><span id="okMeta">Bought on Amazon · Oct 28</span><em>Your care guide is ready</em></div></div>
+      <p class="sub">You're part of mellow now. We'll only email you if you said yes to it.</p>
+    </div>
+    <button class="cta" id="orGo" data-act="findOrder">Find my order</button>
+  </section>
+
+  <section class="scr ob" data-s="pick">
+    <div class="steps"></div>
+    <h1>What makes sleep hard?</h1>
+    <p class="sub">Pick any that sound like you. We use them to choose your sounds and tips.</p>
+    <div class="ck" id="patches"></div>
+    <button class="cta" id="pickGo">Skip for now</button>
+  </section>
+
+  <section class="scr ob" data-s="habits">
+    <div class="steps"></div>
+    <h1>A few habits</h1>
+    <p class="sub">No judgment. These three things change how people sleep, so your tips take them into account.</p>
+    <div class="ab-g"><span>How often do you have caffeine?</span><em>Coffee, tea, cola or energy drinks</em><div class="pills" data-one role="radiogroup" aria-label="Caffeine"><button>Never</button><button>Not every day</button><button>Once a day</button><button>Twice or more a day</button></div></div>
+    <div class="ab-g"><span>Do you take a sleep supplement?</span><em>Like melatonin or magnesium</em><div class="pills" data-one role="radiogroup" aria-label="Sleep supplement"><button>Never</button><button>Sometimes</button><button>Most nights</button></div></div>
+    <div class="ab-g"><span>Who else sleeps in your bed?</span><em>Pick all that apply</em><div class="pills" id="hbBed" aria-label="Who else sleeps in your bed"><button data-solo>Just me</button><button>A partner</button><button>A child</button><button>A pet</button></div></div>
+    <button class="cta" data-act="next">Continue</button>
+  </section>
+
+  <section class="scr ob" data-s="about">
+    <div class="steps"></div>
+    <h1>A bit about you</h1>
+    <p class="sub">So we can greet you by name and give tips that fit you.</p>
+    <label class="fld"><span>What should we call you?</span><input id="tmName" value="Maya" placeholder="Your first name" autocomplete="given-name"><em>We use it in your evening reminder</em></label>
+    <div class="ab-g"><span>Your age</span><div class="pills" data-one role="radiogroup" aria-label="Age range"><button>18–34</button><button>35–44</button><button>45–54</button><button>55–64</button><button>65+</button></div></div>
+    <div class="ab-g"><span>Your gender</span><div class="pills" data-one role="radiogroup" aria-label="Gender"><button>Woman</button><button>Man</button><button>Non-binary</button><button>Prefer not to say</button></div></div>
+    <p class="fine">We use this only to fit your tips to you. You can change it any time in Settings.</p>
+    <button class="cta" id="abGo" data-act="next">Continue</button>
+  </section>
+
+  <section class="scr ob" data-s="times">
+    <div class="steps"></div>
+    <h1>Your bedtime</h1>
+    <p class="sub">Wind-down is a short routine of calm sound and slow breathing before you sleep. Pick when it starts.</p>
+    <div class="tm">
+      <div class="tm-r"><div><b>Start winding down</b><span>Your sound and breathing start here</span></div><div class="stp"><button data-t="wind" data-d="-15" aria-label="15 minutes earlier">−</button><em id="tmWind">10:00 pm</em><button data-t="wind" data-d="15" aria-label="15 minutes later">+</button></div></div>
+      <div class="tm-r"><div><b>Wake up</b><span>When your morning starts</span></div><div class="stp"><button data-t="wake" data-d="-15" aria-label="15 minutes earlier">−</button><em id="tmWake">7:00 am</em><button data-t="wake" data-d="15" aria-label="15 minutes later">+</button></div></div>
+    </div>
+    <button class="tm-rem" id="tmRem" data-act="remTog" aria-pressed="true"><i class="sw" aria-hidden="true"></i><div><b>Remind me to wind down</b><span id="nfTx">"Time to wind down, Maya." One reminder a night, at 10:00 pm. Never a sale.</span></div></button>
+    <p class="fine">No need to be exact. You can change these any time.</p>
+    <button class="cta" data-act="timesGo">Continue</button>
+    <div class="sys" id="sysAlert" aria-hidden="true">
+      <p class="sys-pre">Your phone will ask next. Tap <b>Allow</b> to get the reminder.</p>
+      <div class="sys-box" role="alertdialog" aria-label="Notifications">
+        <b>"mellow" would like to send you notifications</b>
+        <p>Notifications may include alerts, sounds and icon badges.</p>
+        <div class="sys-b"><button data-act="notifNo">Don't Allow</button><button data-act="notifYes">Allow</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scr ob" data-s="consent">
+    <div class="steps"></div>
+    <h1>Your data, your call</h1>
+    <p class="sub">Only the first one is needed. The rest stay off unless you turn them on.</p>
+    <div class="cs">
+      <button class="cs-r req" data-act="csTerms" aria-pressed="false"><i class="box" aria-hidden="true"></i><div><b>I agree to the privacy policy and terms</b><span>Needed to use mellow</span></div></button>
+      <button class="cs-r" data-act="cs" aria-pressed="false"><i class="sw" aria-hidden="true"></i><div><b>Help improve mellow</b><span>Anonymous use, like which sounds get played</span></div></button>
+      <button class="cs-r" data-act="cs" aria-pressed="false"><i class="sw" aria-hidden="true"></i><div><b>Sleep tips and offers by email</b><span>From mellow. Unsubscribe any time.</span></div></button>
+    </div>
+    <button class="cta" id="csGo" data-act="next" disabled>Continue</button>
+  </section>
+
+  <section class="scr ob" data-s="credit">
+    <div class="steps"></div>
+    <div class="woven-wrap"><div class="woven" id="woven"><span class="wv-loop" aria-hidden="true"></span><span class="wv-brand">mellow</span><span class="wv-amt">$20</span><span class="wv-note" id="wvNote">store credit · thank you</span></div></div>
+    <h1 id="crH">A thank-you for sleeping on mellow</h1>
+    <p class="sub" id="crSub">$20 store credit for your next order at mellowsleep.com. It doesn't expire.</p>
+    <div class="week" id="crWeek" aria-label="Your first week"><i class="now"><b>1</b>tonight</i><i><b>2</b></i><i><b>3</b></i><i><b>4</b></i><i><b>5</b></i><i><b>6</b></i><i class="gift"><b>7</b>$20</i></div>
+    <p class="fine" id="crFine">Set by mellow's store. One per person.</p>
+    <button class="link cr-skip" data-act="next">Maybe later</button>
+    <button class="cta" id="crGo" data-act="claim">Add $20 to my account</button>
+  </section>
+
+  <section class="scr" data-s="evening">
+    <p class="eyebrowless" id="evDate">Thursday, November 5</p>
+    <h1 id="evH">Good evening, Maya</h1>
+    <p class="ev-sub" id="evSub">Wind-down starts in <b id="evCount">12 minutes</b>.</p>
+    <div class="ev-arc"><svg id="evArc" viewBox="0 0 342 150" role="img" aria-label="Tonight, from now to wake-up"></svg></div>
+    <div class="ev-plan" id="planList">
+      <button class="ep" data-go="brset"><span class="ep-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9h11a3 3 0 1 0-3-3M4 15h14a3 3 0 1 1-3 3M4 12h8"/></svg></span><span class="ep-t"><b>Breathe</b><em id="epBr">Box · 5 min</em></span></button>
+      <i class="ep-link" aria-hidden="true"></i>
+      <button class="ep" data-go="sounds"><span class="ep-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></span><span class="ep-t"><b>Slow tide</b><em id="epSl">Fades out at 10:50</em></span></button>
+    </div>
+    <button class="ownline" id="ownLine" data-go="mymellow"><span class="oc-im" aria-hidden="true"></span><span class="oc-t"><b id="ownTitle">Your CloudAlign</b><span id="ownTx">Night 12 of 30 · fluff it from the sides tonight</span></span><em aria-hidden="true">›</em></button>
+    <div class="fw ev-week" id="evWeek">
+      <div class="fw-top"><b>Your first week</b><span>Night 3 tonight</span></div>
+      <div class="fw-q"><i class="on"></i><i class="on"></i><i class="tonight"></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <button class="nf-pend" id="nfPend" data-act="notifOn"><span class="nf-ic" aria-hidden="true"></span><div><b id="nfB">Your bedtime reminder is off</b><span id="nfS">Tap to turn it on</span><em id="nfE">Turn on</em></div></button>
+    <p class="after" id="evS">Everything gets slower from here.</p>
+    <button class="ev-now" data-act="windNow">Wind down now</button>
+  </section>
+
+  <section class="scr main" data-s="today">
+    <p class="eyebrowless">Friday, November 6</p>
+    <h1 id="tdH">Morning, Maya</h1>
+    <div class="recap">
+      <span class="rc-k">Last night</span>
+      <p class="rc-s">You wound down at 10:02 pm and drifted off to Slow tide. It faded out at 10:47.</p>
+      <div class="rc-row"><span><b>5 min</b>breathing</span><span><b>45 min</b>Slow tide</span><span><b>3:12 am</b>Back to sleep</span></div>
+      <p class="fine">From the app on your phone. A watch can add more later.</p>
+    </div>
+    <div class="fw" id="tdWeek">
+      <div class="fw-top"><b>Your first week</b><span>Night 2 of 7</span></div>
+      <div class="fw-q"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="fine">Miss a night? It just waits. Nothing resets.</p>
+    </div>
+    <button class="ownline td-own" id="tdOwn" data-go="mymellow"><span class="oc-im" aria-hidden="true"></span><span class="oc-t"><b>Morning tip</b><span>Fluff your CloudAlign from the sides, so it's lofty tonight</span></span><em aria-hidden="true">›</em></button>
+    <div class="tn"><div><span>Tonight</span><b id="tdWind">Wind down at 10:00 pm</b><em>Breathe, then Slow tide</em></div><button data-go="evening">See tonight</button></div>
+  </section>
+
+  <section class="scr main" data-s="sounds">
+    <h1>Sounds</h1>
+    <p class="sub">All free. Each one fades out on its own.</p>
+    <button class="b2s" data-act="b2s"><span class="pp pp-play" aria-hidden="true"><i></i><i></i></span><div><b>Back to sleep</b><span>Woke at 3 am? One tap. The screen stays dark.</span></div></button>
+    <div class="sd-chips" id="sdChips" role="group" aria-label="Kind"><button class="on">All</button><button>Ambient</button><button>Noise</button><button>Narrated</button></div>
+    <ul class="sd-list" id="sdList"></ul>
+  </section>
+
+  <section class="scr main" data-s="mymellow">
+    <button class="my-name" data-act="editName"><span id="myKick">Maya</span><em>Edit name</em></button>
+    <h1>Your mellow</h1>
+
+    <p class="sec-h" id="myOwnedH">What you sleep on</p>
+    <div class="owned" id="myOwned"><span class="ow-im" id="owIm"></span><div><b id="owName">CloudAlign Pillow</b><span id="owMeta">Ordered Oct 2</span></div></div>
+
+    <div class="tl-card" id="myTrial">
+      <div class="tl-top"><b>Night 12 of 30</b><span>30-night trial</span></div>
+      <div class="tl-grid" id="tlGrid" role="img" aria-label="Night 12 of a 30-night trial"></div>
+      <div class="tl-key"><span><i class="k done"></i>Slept on it</span><span><i class="k ci"></i>Check-in</span><span><i class="k end"></i>Trial ends</span></div>
+      <button class="tl-next" data-go="checkin"><span>Night 14 · a 20-second check-in</span><em>Preview ›</em></button>
+    </div>
+
+    <button class="tailor" id="myTailor"><span class="tl-ic" aria-hidden="true"></span><div><b>Make your tips fit you</b><span>5 quick questions, about 2 minutes. Your insights get more personal.</span></div><em>Start ›</em></button>
+
+    <div class="care-card" id="myCareCard">
+      <b class="cc-h">Care</b>
+      <div class="cc-r"><span class="cc-ic fl" aria-hidden="true"></span><div><b>Fluff it from the sides</b><span>Every morning</span></div></div>
+      <div class="cc-r"><span class="cc-ic wa" aria-hidden="true"></span><div><b>Wash the cover</b><span id="ccWash">Due in 9 days</span></div><em class="cc-due">Remind me</em></div>
+      <div class="cc-r"><span class="cc-ic gd" aria-hidden="true"></span><div><b>Your care guide</b><span>Fluffing, washing, storing</span></div><em>›</em></div>
+    </div>
+
+    <div class="picks" id="myPicks">
+      <p class="sec-h">Picked for your bed</p>
+      <div class="pk-row">
+        <button class="pk" data-slot="right" id="pk1"><span class="pk-im" id="pk1Im"></span><b id="pk1Name">CloudAlign Pillow</b><span id="pk1Why">For the other side of the bed</span></button>
+        <button class="pk" data-slot="quilt" id="pk2"><span class="pk-im" id="pk2Im"></span><b>CloudCool Comforter</b><span id="pk2Why">For warm nights</span></button>
+      </div>
+    </div>
+
+    <div class="my-new" id="myNew">
+      <div class="story"><span class="story-im" aria-hidden="true"></span><div><b>Made by a bedding company</b><span>mellow makes pillows and comforters. The app stays free either way.</span><u>See what we make</u></div></div>
+    </div>
+
+    <div class="credit-row" id="myCredit" hidden><span class="cr-dot" aria-hidden="true">$</span><div><b>$20 unlocks on night 7</b><span>Night 3 of 7 · a missed night just waits</span></div></div>
+
+
+    <button class="rowlink" data-go="orders">Your orders<em aria-hidden="true">›</em></button>
+    <button class="rowlink" data-go="settings">Settings<em aria-hidden="true">›</em></button>
+
+    <div class="sheet" id="prodSheet" aria-hidden="true">
+      <div class="sheet-box ps">
+        <button class="ps-x" data-act="closeSheet" aria-label="Close">×</button>
+        <div class="ps-im" id="psIm"></div>
+        <h2 id="psH">CloudAlign Pillow</h2>
+        <p class="ps-why" id="psWhy">For whoever sleeps next to you. Same pillow, so both sides feel the same.</p>
+        <div class="ps-row"><span>Price</span><b>From mellow's store</b></div>
+        
+        <button class="del-b ps-go">View on mellowsleep.com</button>
+        <p class="fine ps-fine">Opens mellowsleep.com inside the app.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scr main" data-s="checkin">
+    <button class="sh-back xbk" data-go="mymellow" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+    <p class="eyebrowless" id="ciKick">Night 14 of your trial</p>
+    <h1 id="ciH">How's your CloudAlign feeling?</h1>
+    <div class="ci-opts" id="ciOpts">
+      <button data-ci="love"><span class="ci-face love" aria-hidden="true"></span><b>I love it</b></button>
+      <button data-ci="adjust"><span class="ci-face adjust" aria-hidden="true"></span><b>Still getting used to it</b></button>
+      <button data-ci="no"><span class="ci-face no" aria-hidden="true"></span><b>It's not for me</b></button>
+    </div>
+    <div class="ci-res" data-r="love">
+      <h2>That's the dream</h2>
+      <p>Would you tell other people? A two-line review helps someone else sleep better.</p>
+      <button class="ci-b">Write a quick review</button>
+      <div class="sugg ci-sugg" data-act="openSlot" data-slot="right"><span class="sugg-im pillow" aria-hidden="true"></span><div><b>One for the other side?</b><span>The same pillow for the other side of the bed.</span><u>Take a look</u></div></div>
+    </div>
+    <div class="ci-res" data-r="adjust">
+      <h2>Give it a few more nights</h2>
+      <p>A new pillow can take time to feel like yours. These help:</p>
+      <ul class="care"><li>Fluff it from the sides before bed</li><li>Rest your shoulder at the edge, not on it</li><li>Questions? <u>Talk to us</u>, real people answer</li></ul>
+      <p class="fine">We'll check in again on night 25.</p>
+    </div>
+    <div class="ci-res" data-r="no">
+      <h2>Thanks for telling us</h2>
+      <p>You have 16 nights left in your trial. Most fixes are a swap, not a return: a different pillow for how you sleep.</p>
+      <button class="ci-b">Help me pick a different pillow</button>
+      <button class="link">Start a return instead</button>
+    </div>
+  </section>
+
+  <section class="scr main" data-s="settings">
+    <button class="sh-back xbk" data-go="mymellow" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+    <h1>Settings</h1>
+    <div class="set">
+      <p class="set-l">Your sleep</p>
+      <div class="set-g"><button>Sleep challenges<em id="stCh">2 chosen ›</em></button><button>Habits<em>›</em></button><button>Wind down<em id="stWind">10:00 pm ›</em></button><button>Wake up<em id="stWake">7:00 am ›</em></button></div>
+      <p class="set-l">Reminders</p>
+      <div class="set-g"><button data-act="remSet" id="stRem" aria-pressed="true">Bedtime reminder<i class="sw" aria-hidden="true"></i></button></div>
+      <p class="set-l">Privacy</p>
+      <div class="set-g"><button data-act="tog" aria-pressed="false">Help improve mellow<i class="sw" aria-hidden="true"></i></button><button data-act="tog" aria-pressed="false">Tips and offers by email<i class="sw" aria-hidden="true"></i></button><button>Privacy policy<em>›</em></button></div>
+      <p class="set-l">Orders and returns</p>
+      <div class="set-g"><button data-go="orders">Your orders<em>›</em></button><button data-web="return">Returns and refunds<em>returns.mellowsleep.com ›</em></button><button data-web="policy">Return policy<em>›</em></button><button data-web="warranty">Lifetime warranty<em>›</em></button><button data-web="support">Contact us<em>›</em></button></div>
+      <p class="set-l">Account</p>
+      <div class="set-g"><button data-act="editName">Your name<em id="stName">Maya ›</em></button><button>Signed in with Apple<em>maya.r@icloud.com</em></button><button data-go="morders">mellow orders<em id="stOrd">Linked ›</em></button><button class="danger" data-act="askDelete">Delete account</button></div>
+    </div>
+    <div class="sheet" id="delSheet" aria-hidden="true">
+      <div class="sheet-box" role="alertdialog" aria-labelledby="delH">
+        <h2 id="delH">Delete your account?</h2>
+        <p>This removes your nights, settings and history from mellow. It can't be undone.</p>
+        <p>Your orders stay with your mellowsleep.com account.</p>
+        <button class="del-b" data-act="doDelete">Delete account</button>
+        <button class="link" data-act="cancelDelete">Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="sheet" id="nameSheet" aria-hidden="true">
+      <div class="sheet-box" role="dialog" aria-labelledby="nmH">
+        <h2 id="nmH">Your name</h2>
+        <p>This is what mellow calls you.</p>
+        <label class="fld"><span>Name</span><input id="nmIn" value="Maya" autocomplete="given-name"></label>
+        <button class="cta nm-save" data-act="saveName">Save</button>
+        <button class="link" data-act="closeName">Cancel</button>
+      </div>
+    </div>
+
+  <section class="scr" data-s="reminder">
+    <p class="lk-date">Thursday, November 5</p>
+    <p class="lk-time" id="lkTime">10:00</p>
+    <button class="lk-note" data-go="winddown"><span class="nf-ic" aria-hidden="true"></span><div><b>mellow</b><span id="lkTx">Time to wind down, Maya. Slow tide is ready, with 5 minutes of breathing first.</span></div><time>now</time></button>
+    <p class="lk-hint">Tap the reminder</p>
+  </section>
+
+  <section class="scr" data-s="brset">
+    <button class="sh-back xbk" data-go="winddown" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+    <h1>Breathe, then sleep</h1>
+    <p class="sub">Pick a rhythm. Slow tide fades in under the last few breaths.</p>
+    <p class="bs-l">Rhythm</p>
+    <div class="bs-seg" data-k="pat"><button class="on" data-v="box"><b>Box</b><span>4 in, hold, 4 out, hold</span></button><button data-v="ext"><b>Longer out-breath</b><span>4 in, 6 out</span></button></div>
+    <p class="bs-l">Length</p>
+    <div class="bs-seg sm" data-k="len"><button data-v="2">2 min</button><button class="on" data-v="5">5 min</button><button data-v="10">10 min</button></div>
+    <button class="bs-tog" data-k="tones" aria-pressed="false"><span>Soft tone at each turn</span><i class="sw" aria-hidden="true"></i></button>
+    <button class="bs-tog" data-k="then" aria-pressed="true"><span>Then Slow tide, 45 min fade-out</span><i class="sw" aria-hidden="true"></i></button>
+    <div class="safety" id="bsSafe"><b>Before your first session</b><p>Breathe gently, never to strain. If you feel dizzy or uncomfortable, stop and breathe normally. We'll only show this once.</p></div>
+    <button class="cta" data-act="startBr">Start</button>
+  </section>
+
+  <section class="scr" data-s="breathe">
+    <button class="sh-back xbk" data-act="endBr" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+    <p class="br-kind" id="brKind">Box breathing</p>
+    <p class="word" id="brWord" aria-live="polite">Breathe in</p>
+    <div class="cycle" id="brCycle" aria-hidden="true"></div>
+    <p class="br-hint" id="brHint">Press to pause, hold to end</p>
+    <button class="demo" id="brSkip">Skip ahead</button>
+  </section>
+
+  <section class="scr" data-s="sleep">
+    <button class="sh-back xbk" id="slBack" data-act="closePlayer" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+    <div class="art" aria-hidden="true"></div>
+    <div class="track"><div><h2>Slow tide</h2><p>Ambient · Original</p></div></div>
+    <div class="prog"><i id="slBar"></i></div>
+    <p class="times"><span id="slEl">0:00</span><span>-45:00</span></p>
+    <div class="ctrl">
+      <button class="skip" aria-label="Back 15 seconds"><svg viewBox="0 0 32 32"><path d="M16 7a10 10 0 1 1-9.6 12.7M16 7l4-4M16 7l4 4" /></svg><span>15</span></button>
+      <button class="pp pp-pause big" id="slPP" aria-label="Pause"><i></i><i></i></button>
+      <button class="skip" aria-label="Forward 15 seconds"><svg viewBox="0 0 32 32"><path d="M16 7a10 10 0 1 0 9.6 12.7M16 7l-4-4M16 7l-4 4" /></svg><span>15</span></button>
+    </div>
+    <div class="seg" role="group" aria-label="Fade-out timer"><button>30</button><button class="on">45</button><button>60</button><span>min fade-out</span></div>
+    <button class="demo" id="slSkip">Skip to morning</button>
+  </section>
+
+  <section class="scr" data-s="lapse"><p class="lapse" id="lapseClock">11:40 pm</p></section>
+
+  <section class="scr" data-s="summary">
+    <button class="sh-back xbk" data-go="today" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+    <p class="eyebrowless">Friday morning</p>
+    <h1 class="stmt">You fell asleep faster than your usual.</h1>
+    <dl class="stats">
+      <div><dt>Asleep</dt><dd>7<small>h</small> 12<small>m</small></dd><span>usually 7h 05m</span></div>
+      <div><dt>To fall asleep</dt><dd>14<small>m</small></dd><span>usually 22m</span></div>
+      <div><dt>Wake-ups</dt><dd>2</dd><span>usually 3</span></div>
+    </dl>
+    <div class="hyp" id="hyp"></div>
+    <h2 class="h-sub">Last night's tools</h2>
+    <ul class="tools"><li><b>Box breathing</b><span>5 min</span></li><li><b>Slow tide</b><span>45 min</span></li></ul>
+    <button class="wide" id="sumGo">See your week</button>
+  </section>
+
+  <section class="scr" data-s="week">
+    <button class="sh-back xbk" data-go="today" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+    <p class="eyebrowless" id="wkKick">This week</p>
+    <h1 id="wkH">Last night drifted in</h1>
+    <div class="nights" id="wk"></div>
+    <div class="season" id="season" aria-hidden="true"></div>
+    <ul class="wkstats" id="wkStats">
+      <li><span>Best night</span><b>Thursday, 7h 12m</b></li>
+      <li><span>Not recorded</span><b>Wednesday</b></li>
+      <li><span>Compared with last week</span><b>20 min more</b></li>
+    </ul>
+    <p class="caption" id="wkNote">&nbsp;</p>
+    <button class="wide dk" id="wkSeason">See the season</button>
+  </section>
+
+  <section class="scr" data-s="bed">
+    <button class="sh-back xbk" data-go="today" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+    <h1>Your bed</h1>
+    <p class="sub">We found your mellow orders. Care guides are ready.</p>
+    <div class="bedstage">
+      <div class="bedstack" id="bedStack"></div>
+      <div class="bed" id="bed"></div>
+    </div>
+    <h2 class="h-sub">Picked for your sleep</h2>
+    <div class="pick">
+      <div class="pick-im"></div>
+      <div class="pick-tx"><b>CloudCool Cooling Comforter</b><span id="whyCool">Our coolest comforter</span><em>$79.99</em></div>
+    </div>
+    <div class="pick">
+      <div class="pick-im peb"></div>
+      <div class="pick-tx"><b>Pebble Pillow</b><span id="whyPeb">Soft support, wherever you relax</span><em>$44.99</em></div>
+    </div>
+    <button class="link" id="bedGo">Start the night again</button>
+  </section>
+
+  <!-- Storefront (R2, MEL-42 to 56). Native Shop, product and cart on the Storefront API. Payment is Shopify's own checkout (Checkout Kit v4); the fallback is the same checkout in the in-app browser. No store credit in v1. -->
+  <section class="scr main sh" data-s="shop">
+    <div class="sh-top"><h1>Shop</h1><span class="sh-tr"><button class="sh-bag sh-find" data-go="search" aria-label="Search the Shop"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button><button class="sh-bag" data-go="cart" aria-label="Your sleep stack"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l1 12h-15l1-12Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><i id="bagN">0</i></button></span></div>
+    <p class="sub">Cloud-soft bedding from mellow.</p>
+    <div class="sh-camp" style="display:none"><b>App-only this week</b><span>15% off cooling bedding, applied at checkout</span></div>
+    <button class="sh-hero" data-pid="cloud-cold-comforter-white"><span class="sh-hero-im"></span><span class="sh-hero-t"><b>For warm nights</b><span>Cooling comforter and sheets</span></span></button>
+    <p class="sec-h">Picked for your sleep</p>
+    <button class="sh-pick" data-pid="pebble-pillow"><span class="cl-im" style="background-image:url(assets/shop/pebble-pillow.jpg)"></span><span class="sh-pick-t"><b>Pebble Pillow</b><span>For reading and lounging in bed. It hugs you back.</span></span><em aria-hidden="true">›</em></button>
+    <p class="sec-h">All products</p>
+    <div class="sd-chips sh-chips" id="shChips" role="group" aria-label="Category"><button class="on" data-c="all">All</button><button data-c="pillow">Pillows</button><button data-c="bed">Comforters and sheets</button><button data-c="aid">Sleep aids</button><button data-c="bundle">Bundles</button></div>
+    <div class="sh-grid" id="shGrid"></div>
+    <div class="st-box" id="shState" role="status"></div>
+    <p class="sh-demo" id="shDemo">Preview state: <button class="on" data-st="">Live</button><button data-st="loading">Loading</button><button data-st="empty">Empty</button><button data-st="error">Error</button><button data-st="offline">Offline</button><button data-st="campaign">Campaign (example)</button></p>
+  </section>
+
+  <section class="scr main sh" data-s="product">
+    <div class="sh-nav"><button class="sh-back" data-act="pdBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button><button class="sh-bag" data-go="cart" aria-label="Your sleep stack"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l1 12h-15l1-12Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><i class="bagN2">0</i></button></div>
+    <div class="pd-gal" id="pdGal"></div>
+    <div class="pd-dots" id="pdDots"></div>
+    <span class="pd-badge" id="pdBadge">Bestseller</span>
+    <h2 id="pdH">CloudAlign Pillow</h2>
+    <button class="pd-rate" data-act="toReviews"><span class="stars" aria-hidden="true">★★★★★</span><b id="pdRate">4.9</b><span id="pdRev">52,709 reviews</span></button>
+    <p class="pd-price"><b id="pdPrice">$49.99</b><s id="pdWas">$100.00</s><em id="pdSave">Save $50.01</em></p>
+    <div class="pd-camp" id="pdCamp" style="display:none"><b>App price <span id="pdApp">$67.99</span></b><span>App-only 15% off, applied at checkout</span></div>
+    <p class="fine pd-save-n">Savings based on comparable value.</p>
+    <div id="pdOptW"></div>
+    <div class="kb" id="pdKb"><p class="kb-guide" id="kbGuide"></p><div class="kb-list" id="kbList" role="radiogroup" aria-label="Bundle"></div><p class="fine kb-src">Bundles from Kaching, exactly as on mellowsleep.com.</p></div>
+    <div class="pd-buy"><div class="pd-qty"><span>Quantity</span><div class="qs" id="pdQty"><button data-pq="-1" aria-label="One less">−</button><em id="pdQn">1</em><button data-pq="1" aria-label="One more">+</button></div></div><p class="pd-so" id="pdSo">This size or colour is sold out. Pick another option.</p><button class="cta pd-add" data-act="addCart">Add to sleep stack</button></div>
+    <div class="pd-marks"><span><i class="mk wa"></i>Machine washable</span><span><i class="mk tr"></i>Returns within 30 days</span></div>
+    <details class="pd-sec" open><summary>Details</summary><p id="pdWhy">Soft in the middle and firmer at the sides, so your head and neck stay in line whether you sleep on your back or side.</p></details>
+    <div class="pdx" id="pdX"></div>
+    <div class="rv" id="pdRv">
+      <p class="sec-h">Reviews</p>
+      <div class="rv-top"><div class="rv-avg"><b id="rvAvg">4.9</b><span class="stars" aria-hidden="true">★★★★★</span><em id="rvN">52,709 reviews</em></div><div class="rv-dist" id="rvDist"></div></div>
+      <ul class="rv-list" id="rvList"></ul>
+      <button class="rowlink rv-all" data-go="reviews">See all reviews<em aria-hidden="true">›</em></button>
+      <p class="fine">Reviews from Loox, as on mellowsleep.com.</p>
+    </div>
+    <div class="pdx" id="pdFaq"></div>
+    <div class="pdx" id="pdSet"></div>
+    <details class="pd-sec"><summary>Care</summary><p>Machine washable. Follow the care label.</p></details>
+    <details class="pd-sec"><summary>Returns</summary><p>Request a return within 30 days of delivery if your item is eligible.</p></details>
+  </section>
+
+<div class="pd-sticky" id="pdSticky"><div><b id="pdStP">$49.99</b><span id="pdStV">White · Regular</span></div><button class="pd-st-b" data-act="stickyAdd">Add to sleep stack</button></div>
+
+  <section class="scr main sh" data-s="cart">
+    <div class="sh-nav"><button class="sh-back" data-act="cartBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button></div>
+    <h1>Your sleep stack</h1>
+    <p class="sh-demo ct-demo" id="ctDemo">Preview state: <button class="on" data-ct="">Normal</button><button data-ct="sold">Sold out</button><button data-ct="price">Price changed</button></p>
+    <div class="ct-banner" id="ctFail" role="status">Checkout didn't finish. Your sleep stack is saved.</div>
+    <div class="ct-banner" id="ctSold" role="status">Something in your sleep stack sold out. Remove it to check out.</div>
+    <div class="ct-banner info" id="ctPrice" role="status">A price in your sleep stack changed since you added it.</div>
+    <ul class="ct-lines" id="ctLines"></ul>
+    <div class="ocu" id="ctOcu"><span class="cl-im" style="background-image:url(assets/shop/marshmellow-comforter.jpg)"></span><div class="ocu-t"><em>Add to your order</em><b>MarshMellow Comforter</b><span><s>$89.99</s> $67.49 · White · Twin/TwinXL</span></div><button class="ocu-b" data-act="ocuAdd">Add</button></div>
+    <div class="ct-empty" id="ctEmpty"><b>Your sleep stack is empty</b><span>Add something from the Shop. It stays here, even if you close the app.</span><button class="ct-shop" data-go="shop">Go to the Shop</button></div>
+    <div class="ct-foot" id="ctFoot">
+      <div class="gift" id="ctGift"><div class="gift-t"><span id="ctGiftT">$90.02 away from a free Holiday Dream Box</span></div><i><b id="ctGiftB"></b></i></div>
+      <div class="ct-disc" id="ctDisc"><span>App-only 15% off cooling</span><b id="ctDiscV">−$0.00</b></div>
+      <div class="ct-tot"><span>Estimated total</span><b id="ctTotal">$0.00</b></div>
+      <p class="fine">Taxes, discounts and shipping calculated at checkout.</p>
+      <p class="ct-who">Checking out as <b id="ctEmail">maya.r@icloud.com</b></p>
+      <button class="cta ct-go" data-act="checkout"><span class="spin" aria-hidden="true"></span><span class="ct-go-t">Check out</span></button>
+    </div>
+    <div class="toast" id="ctToast"><span id="ctToastT">Removed</span><button data-act="undoRemove">Undo</button></div>
+    <div class="ck" id="ck" aria-hidden="true">
+      <div class="ck-box">
+        <div class="ck-grab"></div>
+        <div class="ck-web"><button data-act="ckCancel">Done</button><span>mellowsleep.com/checkouts</span><i></i></div>
+        <div class="ck-h"><b>mellow</b><button data-act="ckCancel" aria-label="Close checkout">×</button></div>
+        <div class="ck-xp"><span class="ap">Apple Pay</span><span class="sp">shop</span><span class="pp">PayPal</span></div>
+        <p class="ck-or"><span>or</span></p>
+        <div class="ck-f"><span>Email</span><b id="ckEmail">maya.r@icloud.com</b></div>
+        <div class="ck-f"><span>Ship to</span><b>Maya R · 22 Elm St, Austin TX</b></div>
+        <div class="ck-f"><span>Total</span><b id="ckTotal">$0.00</b></div>
+        <button class="ck-pay" data-act="ckPay">Pay now</button>
+        <div class="ck-brand"><b>Branding we set in Shopify (MEL-52)</b><span><i style="background:#4C4184"></i>Buttons and links #4C4184</span><span><i style="background:#FBF7F4;box-shadow:inset 0 0 0 1px #ddd"></i>Background #FBF7F4</span><span><i style="background:#2E2660"></i>Text #2E2660 · Outfit headings, Figtree body · mellow logo · 10px corners</span></div>
+        <p class="ck-note">Mock of Shopify's own checkout. We set its branding only. <button class="ck-fail" data-act="ckPath">Show the in-app browser version</button> · <button class="ck-fail" data-act="ckFail">Show a failed checkout</button></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scr main sh" data-s="thanks">
+    <div class="th-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></div>
+    <h1 id="thH">Thanks, Maya. Your order is placed.</h1>
+    <p class="sub">Order <b id="thNo">#MS10482</b> · a receipt is in your email.</p>
+    <ul class="ct-lines th-lines" id="thLines"></ul>
+    <div class="ps-offer" id="thOffer"><em>One more for your bed</em><div class="ps-row2"><span class="cl-im" style="background-image:url(assets/shop/mellow-puff-pillow.jpg)"></span><div><b>Puff Pillow</b><span>$44.99 · White · Standard</span></div><button class="ocu-b" data-act="psAdd">Add</button></div><p class="fine">Example. The real offer and price come from AfterSell.</p></div>
+    <div class="th-next"><b>When it arrives</b><span>It shows up in Your mellow with its care tips.</span></div>
+    <button class="cta th-go" data-go="orders">See your orders</button>
+    <button class="link th-shop" data-go="shop">Back to the Shop</button>
+    <p class="sh-demo">Preview state: <button class="on" data-th="">Paid</button><button data-th="pending">Payment confirming</button></p>
+  </section>
+
+  <section class="scr main sh" data-s="orders">
+    <div class="sh-nav"><button class="sh-back" data-go="mymellow" aria-label="Back to You"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button></div>
+    <h1>Your orders</h1>
+    <p class="sub">Found by your email.</p>
+    <ul class="od-list" id="odList"></ul>
+    <div class="st-box" id="odEmpty"></div>
+    <button class="rowlink od-more" data-go="link">Missing an order? Use another email<em aria-hidden="true">›</em></button>
+    <p class="fine">Amazon and TikTok Shop orders can't be found here yet.</p>
+    <p class="sh-demo">Preview state: <button class="on" data-od="">Orders</button><button data-od="more">Other statuses</button><button data-od="empty">No orders yet</button><button data-od="hidden">Hidden Apple email</button></p>
+  </section>
+
+  <section class="scr main sh" data-s="search">
+    <div class="sh-nav sr-nav"><button class="sh-back" data-act="srBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+      <label class="sr-f"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input id="srIn" type="search" placeholder="Search pillows, comforters, cooling…" autocomplete="off" enterkeyhint="search"><button class="sr-x" data-act="srClear" aria-label="Clear">×</button></label></div>
+    <div id="srIdle">
+      <p class="sec-h">Recent</p><div class="sr-chips" id="srRecent"></div>
+      <p class="sec-h">Try</p><div class="sr-chips"><button data-q="cooling">cooling</button><button data-q="side sleeper">side sleeper</button><button data-q="neck">neck</button><button data-q="comforter">comforter</button><button data-q="soft">soft</button></div>
+    </div>
+    <p class="sr-count" id="srCount"></p>
+    <ul class="sr-list" id="srList"></ul>
+    <div class="st-box" id="srEmpty"></div>
+  </section>
+
+  <section class="scr main sh" data-s="reviews">
+    <div class="sh-nav"><button class="sh-back" data-go="product" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button></div>
+    <h1 id="rvH">Reviews</h1>
+    <p class="sub" id="rvSub">CloudAlign Pillow</p>
+    <div class="rv-top"><div class="rv-avg"><b id="rvAvg2">4.9</b><span class="stars" aria-hidden="true">★★★★★</span><em id="rvN2">52,709 reviews</em></div><div class="rv-dist" id="rvDist2"></div></div>
+    <div class="sd-chips rv-chips" id="rvChips" role="group" aria-label="Filter"><button class="on" data-f="all">All</button><button data-f="photo">With photos</button><button data-f="5">5 stars</button><button data-f="4">4 stars and below</button></div>
+    <ul class="rv-list" id="rvList2"></ul>
+    <p class="fine">Showing the 6 most recent. Reviews from Loox, as on mellowsleep.com.</p>
+  </section>
+
+  <section class="scr main sh" data-s="odetail">
+    <div class="sh-nav"><button class="sh-back" data-go="orders" aria-label="Back to orders"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button></div>
+    <h1 id="odH">Order #MS10388</h1>
+    <p class="sub" id="odSub">Nov 18</p>
+    <ol class="od-track" id="odTrack"><li class="done"><b>Ordered</b><span>Nov 18</span></li><li class="done"><b>Shipped</b><span>Nov 19 · UPS</span></li><li><b>Delivered</b><span>Expected Nov 22</span></li></ol>
+    <div class="od-ref od-can" id="odCancel"><b id="odCancelT">Cancelled Nov 12. You weren't charged.</b></div>
+    <button class="od-trackb" id="odTrackB" data-web="track">Track package</button>
+    <ul class="od-parcels" id="odParcels"></ul>
+    <div class="od-ref" id="odRefund"><b>Refunded $44.99</b><span>Returned Sep 20. Refunded to your card Sep 22. This status comes from mellow's Shopify store.</span></div>
+    <ul class="ct-lines" id="odLines"></ul>
+    <div class="od-sum"><div><span>Subtotal</span><b id="odSubT">$82.99</b></div><div><span>Tax</span><b id="odTax">$6.85</b></div><div class="t"><span>Total</span><b id="odTot">$89.84</b></div></div>
+    <p class="sec-h">Ship to</p><p class="od-addr">Maya R · 22 Elm St, Austin TX 78701</p>
+    <p class="sec-h">Get help with this order</p>
+    <div class="help"><button data-web="track">Where's my order?<em>tracking.mellowsleep.com ›</em></button><button data-web="return">Start a return or swap<em>returns.mellowsleep.com ›</em></button><button data-web="support">Change the address<em>Contact us ›</em></button><button data-web="warranty">Lifetime warranty<em>›</em></button><button data-web="support">Something else<em>Contact us ›</em></button></div>
+    <p class="fine od-policy">Returns and refunds happen on mellowsleep.com. <u data-web="policy">Return policy</u></p>
+  </section>
+
+  <div class="web" id="web" aria-hidden="true"><div class="web-box"><div class="ck-web"><button data-act="webDone">Done</button><span id="webUrl">returns.mellowsleep.com</span><i></i></div><div class="web-body" id="webBody"></div></div></div>
+
+  <section class="scr main sh" data-s="morders">
+    <div class="sh-nav"><button class="sh-back" data-go="settings" aria-label="Back to Settings"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button></div>
+    <h1>mellow orders</h1>
+    <p class="sub">Orders on these emails show up in Your orders.</p>
+    <div class="set-g mo-list" id="moList"></div>
+    <p class="fine">We never merge two mellow accounts on our own. Removing an email hides its orders here. They stay on mellowsleep.com.</p>
+  </section>
+
+  <section class="scr main sh" data-s="link">
+    <div class="sh-nav"><button class="sh-back" data-act="linkBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button></div>
+    <div class="lk-step on" data-step="email">
+      <h1>Find orders on another email</h1>
+      <p class="sub">If you bought with a different email, we'll send a code to it. Orders on that email then show up here.</p>
+      <label class="fld lk-fld"><span>Email you bought with</span><input id="lkEmail" type="email" placeholder="name@example.com" autocomplete="email"></label>
+      <p class="fine lk-err" id="lkEmailErr">Enter a full email, like name@example.com.</p>
+      <button class="cta lk-go" id="lkSend" data-act="lkSend" disabled>Send code</button>
+    </div>
+    <div class="lk-step" data-step="code">
+      <h1>Check your email</h1>
+      <p class="sub">We sent a 6-digit code to <b id="lkTo">jamie@example.com</b>.</p>
+      <div class="code lk-code" id="lkCode" aria-label="6-digit code"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <input class="lk-hidden" id="lkIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Code">
+      <p class="lk-msg" id="lkMsg"></p>
+      <p class="lk-re"><button id="lkResend" data-act="lkResend" disabled>Resend code in 0:30</button></p>
+      <p class="sh-demo">Try: <button data-act="lkTry" data-v="481902">Right code</button><button data-act="lkTry" data-v="111111">Wrong code</button><button data-act="lkTry" data-v="000000">Expired code</button><button data-act="lkTry" data-v="222222">No orders</button><button data-act="lkTry" data-v="999999">Too many tries</button><button data-act="lkTry" data-v="333333">Linked to another account</button></p>
+    </div>
+    <div class="lk-step" data-step="done">
+      <div class="th-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></div>
+      <h1 id="lkDoneH">We found 1 order</h1>
+      <p class="sub" id="lkDoneS">On jamie@example.com. It's in Your orders now, with its care tips.</p>
+      <ul class="ct-lines" id="lkFound"></ul>
+      <button class="link lk-help" id="lkHelp" data-web="support">Contact us</button>
+      <button class="cta lk-go" id="lkDoneGo" data-go="orders">See your orders</button>
+    </div>
+  </section>
+
+  <div id="glow" aria-hidden="true"><i></i></div>
+  <div id="pillowWrap"><canvas id="pillow" width="900" height="900" aria-label="A CloudAlign pillow you can press"></canvas></div>
+
+  <div id="covers" aria-hidden="true">
+    <div class="handle"></div>
+    <div class="fabric"></div>
+    <p class="pull" id="pullHint">Pull up the covers to wind down</p>
+  </div>
+
+  <div class="windcta" id="windCta">
+    <button class="cta in" id="planBtn"><span class="pp pp-play" aria-hidden="true"><i></i><i></i></span>Breathe, then sleep</button>
+    <p><span id="planTx">5 min, then Slow tide</span> · <button class="chg" data-go="brset">Change</button></p>
+    <button class="just" data-act="justSound">Just the sound</button>
+  </div>
+
+  <section id="morning" aria-hidden="true">
+    <p class="eyebrowless">Good morning, Maya</p>
+    <h1>How do you feel?</h1>
+    <div class="moods" id="moods"></div>
+    <p class="mn-tl">What touched your night? <span>Pick any</span></p>
+    <div class="pills tags" id="mnTags" role="group" aria-label="What touched your night"><button>Racing mind</button><button>Stress</button><button>Restless partner</button><button>Screen time</button><button>Caffeine or a drink</button><button>Room temperature</button><button>Hot flush</button><button>Woke in the night</button></div>
+    <div class="note" aria-hidden="true">Add a note <span>(optional)</span></div>
+    <p class="mn-hint" id="mnHint">Choose how you feel</p>
+    <button class="cta mn-save" id="mnSave">Save</button>
+    <button class="link" id="mnSkip">Skip to summary</button>
+    <div class="mn-edge"></div>
+  </section>
+
+  <!-- R1 switches on Tonight, Sounds and You. Morning, Trends, Journal and Shop arrive in R2 and R3 behind remote switches. -->
+  <nav id="tabs" aria-label="Main">
+    <button data-t="evening" aria-label="Tonight"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>Tonight</button>
+    <button data-t="sounds" aria-label="Sounds"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>Sounds</button>
+    <button data-t="shop" aria-label="Shop"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l1 12h-15l1-12Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>Shop</button>
+    <button data-t="mymellow" aria-label="You"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>You</button>
+  </nav>
+
+  <div id="open" aria-hidden="true">
+    <svg viewBox="0 0 390 844" width="390" height="844">
+      <defs>
+        <mask id="opMask" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="844">
+          <rect width="390" height="844" fill="#fff"/>
+          <rect id="opHole" fill="#000"/>
+        </mask>
+      </defs>
+      <rect width="390" height="844" fill="#241C52" mask="url(#opMask)"/>
+      <rect id="opBarA" fill="#EFEDFD"/>
+      <rect id="opBarB" fill="#A79BE2"/>
+    </svg>
+    <div class="op-word op-me"></div><div class="op-word op-ow"></div>
+  </div>
+
+  <div id="dim"></div>
+
+  <div id="status" aria-hidden="true">
+    <span id="stTime">9:48</span>
+    <i class="island"></i>
+    <span class="st-r"><svg viewBox="0 0 18 12" width="18" height="12"><path d="M1 8h2v3H1zM5 6h2v5H5zM9 3.500h2V11H9zM13 1h2v10h-2z"/></svg><svg viewBox="0 0 26 12" width="26" height="12"><rect x=".5" y=".5" width="22" height="11" rx="3.200" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="1.800"/><path d="M24 4v4c.8-.3 1.400-1 1.400-2S24.800 4.300 24 4Z" opacity=".5"/></svg></span>
+  </div>
+  <i id="homebar" aria-hidden="true"></i>
+
+  <button id="sound" class="demo-top" aria-pressed="false" aria-label="Sound">Sound off</button>
+</div>
+<script src="assets/pillow-data.js"></script>
+<script src="mascots/mascot.js?v=m15"></script>
+<script src="night.js?v=r79"></script>
+</body>
+</html>
