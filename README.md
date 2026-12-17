@@ -20,7 +20,7 @@ Add `?at=<screen>` to the URL. Example: `night.html?at=cart`.
 
 | Area | Screens |
 | --- | --- |
-| Onboarding | `open` `welcome` `update` `signin` `match` `order` `pick` `habits` `about` `times` `consent` |
+| Onboarding | `open` `welcome` `update` `signin` `match` `order` `pick` `habits` `about` `times` `health` `consent` |
 | Night loop | `evening` `today` `sounds` `brset` `breathe` `sleep` `lapse` `summary` `week` `bed` `checkin` `reminder` |
 | Storefront | `shop` `search` `product` `reviews` `cart` `thanks` |
 | Orders and account | `mymellow` `settings` `orders` `odetail` `morders` `link` |
@@ -33,6 +33,7 @@ Some screens have small buttons at the top. They show the edge cases.
 - `odetail`: open an order from `orders`. Each status shows its own detail.
 - `cart`: default, Sold out, Price changed.
 - `thanks`: Paid, Payment confirming.
+- `health`: iPhone, Android, No Health Connect. The button opens a stand-in for the system permission sheet.
 - `link`: code `999999` = too many tries. Code `333333` = email already linked to another account.
 
 ## Files

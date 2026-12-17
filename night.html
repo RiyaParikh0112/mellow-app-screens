@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#17132E">
 <title>Mellow One Night</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="night.css?v=r79">
+<link rel="stylesheet" href="night.css?v=r82">
 </head>
 <body>
 <div id="stage" data-s="open">
@@ -153,6 +153,67 @@
         <b>"mellow" would like to send you notifications</b>
         <p>Notifications may include alerts, sounds and icon badges.</p>
         <div class="sys-b"><button data-act="notifNo">Don't Allow</button><button data-act="notifYes">Allow</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scr ob" data-s="health">
+    <div class="steps"></div>
+    <div class="hl-hero" aria-hidden="true"><span class="hl-cloud" id="hlCloud"></span><svg class="hl-beat" viewBox="0 0 120 40"><path d="M2 22h30l6-12 8 22 7-16 5 6h60"/></svg><svg class="hl-phone" viewBox="0 0 40 64"><rect x="4" y="3" width="32" height="58" rx="7"/><path d="M16 9h8"/></svg></div>
+    <div class="hl-ask">
+      <h1>Let's get to know your nights</h1>
+      <p class="sub" id="hlSub">Connect Apple Health and mellow can read your sleep from your iPhone or watch. No watch? Your phone works too.</p>
+      <ul class="gets hl-list">
+        <li><span class="g-ic"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></span><div><b>Sleep</b><span>When you drift off, wake up and stir</span></div></li>
+        <li><span class="g-ic"><svg viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.3A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.2c0 5-7 9.3-7 9.3Z"/></svg></span><div><b>Heart rate and HRV</b><span>How settled your body is overnight</span></div></li>
+        <li><span class="g-ic"><svg viewBox="0 0 24 24"><path d="M4 9h11a3 3 0 1 0-3-3M4 15h14a3 3 0 1 1-3 3M4 12h8"/></svg></span><div><b>Breathing rate</b><span>How calm your breathing is as you sleep</span></div></li>
+        <li><span class="g-ic"><svg viewBox="0 0 24 24"><path d="M8 4.5c1.6 0 2.5 1.6 2.5 3.8S9.4 12 8 12s-2.5-1.5-2.5-3.7S6.4 4.5 8 4.5ZM6 14h4v1.5a2 2 0 0 1-4 0V14ZM16 8.5c1.6 0 2.5 1.6 2.5 3.8S17.4 16 16 16s-2.5-1.5-2.5-3.7 1-3.8 2.5-3.8ZM14 18h4v1.5a2 2 0 0 1-4 0V18Z"/></svg></span><div><b>Steps</b><span>How active your day was</span></div></li>
+      </ul>
+      <p class="fine">We only use this to understand your sleep. Change it anytime in Settings.<span class="hl-pp"> <u>Privacy policy</u></span></p>
+    </div>
+    <div class="hl-get">
+      <h1>One quick thing first</h1>
+      <p class="sub">mellow reads your sleep through Health Connect, Google's free health app. Grab it from the Play Store, then come back here.</p>
+      <p class="fine">Takes less than a minute.</p>
+    </div>
+    <p class="sh-demo hl-demo" id="hlDemo">Preview: <button class="on" data-hl="ios">iPhone</button><button data-hl="android">Android</button><button data-hl="get">No Health Connect</button></p>
+    <button class="link hl-not" data-act="next">Not now</button>
+    <button class="cta" id="hlGo" data-act="hlGo">Connect Apple Health</button>
+    <div class="sys hl-sys" id="hlSheet" aria-hidden="true">
+      <div class="hl-sheet hl-ios" role="dialog" aria-label="Health Access">
+        <div class="hl-sh-top"><button data-act="hlDone">Don't Allow</button><b>Health Access</b><button data-act="hlDone" class="hl-sh-ok">Allow</button></div>
+        <div class="hl-ios-body">
+          <span class="hl-appic" aria-hidden="true">mellow</span>
+          <p class="hl-ios-p">"mellow" would like to access and read your Health data in the categories below.</p>
+          <div class="hl-grp"><div class="hl-r hl-all">Turn On All</div></div>
+          <p class="hl-cap">Allow "mellow" to read</p>
+          <div class="hl-grp">
+            <div class="hl-r"><span>Heart Rate</span><i class="sw on"></i></div>
+            <div class="hl-r"><span>Heart Rate Variability</span><i class="sw on"></i></div>
+            <div class="hl-r"><span>Respiratory Rate</span><i class="sw on"></i></div>
+            <div class="hl-r"><span>Sleep</span><i class="sw on"></i></div>
+            <div class="hl-r"><span>Steps</span><i class="sw on"></i></div>
+          </div>
+          <p class="hl-cap hl-why"><b>App explanation:</b> mellow reads your sleep, heart rate and breathing to understand your nights.</p>
+          <p class="hl-demo-n">Either answer moves on. iOS doesn't tell apps if reading was denied.</p>
+        </div>
+      </div>
+      <div class="hl-sheet hl-and" role="dialog" aria-label="Health Connect">
+        <div class="hl-and-body">
+          <span class="hl-hc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.7 12 20 12 20Z"/></svg></span>
+          <h2>Allow mellow to access Health Connect?</h2>
+          <p class="hl-and-p">Choose data that you want mellow to read from Health Connect</p>
+          <div class="hl-mr hl-mall"><span>Allow all</span><i class="msw on"></i></div>
+          <div class="hl-mr"><span>Heart rate</span><i class="msw on"></i></div>
+          <div class="hl-mr"><span>Heart rate variability</span><i class="msw on"></i></div>
+          <div class="hl-mr"><span>Respiratory rate</span><i class="msw on"></i></div>
+          <div class="hl-mr"><span>Sleep</span><i class="msw on"></i></div>
+          <div class="hl-mr"><span>Steps</span><i class="msw on"></i></div>
+          <p class="hl-and-sub">Additional access</p>
+          <div class="hl-mr"><span>Access data in the background<em>Lets mellow sync your nights without opening the app</em></span><i class="msw on"></i></div>
+          <p class="hl-demo-n">If Health Connect says "disabled", we move on. The night and morning nudges ask again later.</p>
+        </div>
+        <div class="hl-and-b"><button data-act="hlDone">Cancel</button><button data-act="hlDone" class="hl-and-ok">Allow</button></div>
       </div>
     </div>
   </section>
@@ -689,6 +750,6 @@
 </div>
 <script src="assets/pillow-data.js"></script>
 <script src="mascots/mascot.js?v=m15"></script>
-<script src="night.js?v=r79"></script>
+<script src="night.js?v=r82"></script>
 </body>
 </html>

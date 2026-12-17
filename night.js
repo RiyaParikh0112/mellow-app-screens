@@ -252,13 +252,13 @@ const DOORS = {
 };
 const DOORS0 = JSON.parse(JSON.stringify(DOORS));
 const FLOWS = {
-  dtc: ['welcome', 'signin', 'match', 'pick', 'habits', 'about', 'times', 'consent'],
-  market: ['welcome', 'signin', 'match', 'order', 'pick', 'habits', 'about', 'times', 'consent'],
-  new: ['welcome', 'signin', 'match', 'order', 'pick', 'habits', 'about', 'times', 'consent'],
-  v0: ['update', 'signin', 'match', 'about', 'times', 'consent']
+  dtc: ['welcome', 'signin', 'match', 'pick', 'habits', 'about', 'times', 'health', 'consent'],
+  market: ['welcome', 'signin', 'match', 'order', 'pick', 'habits', 'about', 'times', 'health', 'consent'],
+  new: ['welcome', 'signin', 'match', 'order', 'pick', 'habits', 'about', 'times', 'health', 'consent'],
+  v0: ['update', 'signin', 'match', 'about', 'times', 'health', 'consent']
 };
 const D = { hist: [], partner: true, door: 'dtc', owner: true, orderMode: null, claimed: false, name: 'Maya', wind: 22 * 60, wake: 7 * 60, pat: 'box', len: 5, tones: false, then: true, brDone: false, late: false, termsOk: false, remind: true };
-const OB = new Set(['welcome', 'update', 'signin', 'match', 'order', 'pick', 'habits', 'about', 'times', 'consent', 'credit']);
+const OB = new Set(['welcome', 'update', 'signin', 'match', 'order', 'pick', 'habits', 'about', 'times', 'health', 'consent', 'credit']);
 const SHOPS = ['shop', 'product', 'cart', 'thanks', 'orders', 'odetail', 'link', 'search', 'reviews', 'morders'];
 const NEWS = new Set([...OB, 'sounds', 'mymellow', 'settings', 'reminder', 'brset', 'checkin', 'today', ...SHOPS]);
 const MAIN = new Set(['sounds', 'mymellow', 'settings', 'checkin', 'today', ...SHOPS]);
@@ -330,6 +330,7 @@ const NOTES = {
   habits: ['Habits', 'Caffeine, a sleep supplement and who else sleeps in your bed. All optional. A partner in the bed decides whether the other side of the bed is a real opportunity.', 'hp', 'Shared-bed share of users'],
   about: ['A bit about you', 'The name comes filled in from sign-in. Age range and gender are one tap each, and gender has Prefer not to say. They let sleep.ai insights fit the person and give us personas, such as women 45 to 54.', 'i', 'Profile completion'],
   times: ['Bedtime and reminder', 'One screen: it explains wind-down, then wind-down and wake-up with big + and - buttons, and the reminder switch. The phone\'s own pop-up comes after a plain line that says to tap Allow. If they say no, home shows a gentle "reminder is off" card.', 'h', 'Reminder opt-in'],
+  health: ['Health access', 'The cloud asks to read sleep, heart rate and HRV, breathing rate and steps through Sahha. The list matches the sensors we pass to Sahha (MEL-130). The button opens the system sheet, never on its own. Either answer and Not now move on; the night and morning nudges and the You tab ask again. Android adds background reading. Android 9 to 13 without Health Connect sees "Get Health Connect" first; Android 9 skips the step.', 'h', 'Health connected rate'],
   consent: ['Consent', 'Only the terms are required. Usage data and marketing email are separate and off until turned on. Trust comes before email.', 'i', 'Email opt-in rate'],
   credit: ['Removed', 'The $20 store credit step was removed from onboarding on 13 Dec 2026 (no store credit in v1).', 'h', '-'],
   evening: ['Tonight, before bed', 'One sentence, one arc from now to wake-up, tonight\'s two steps, and the first week filling in. The cloud rests on the bed. Pull up the blanket, or tap it, and the room darkens into wind-down while the soundscape starts.', 'hp', 'Nights per week · day-7 retention'],
@@ -399,7 +400,7 @@ async function go(next) {
   const isDawn = ['morning', 'summary', 'week', 'bed'].includes(next);
   if (!isDawn && next !== 'lapse') S.dawn.snap(0);
   clearTimeout(holdT);
-  $('#sysAlert').classList.remove('on'); $('#nameSheet').classList.remove('on'); $('#delSheet').classList.remove('on'); $('#prodSheet').classList.remove('on');
+  $('#sysAlert').classList.remove('on'); $('#hlSheet').classList.remove('on'); $('#nameSheet').classList.remove('on'); $('#delSheet').classList.remove('on'); $('#prodSheet').classList.remove('on');
   if (next === 'checkin') { const sc = $('.scr[data-s=checkin]'); sc.classList.remove('answered'); $$('#ciOpts button').forEach(x => x.classList.remove('on')); $$('.ci-res').forEach(r => r.classList.remove('on')); }
   markLoop(next === 'welcome' || next === 'update');
 
@@ -409,6 +410,7 @@ async function go(next) {
   if (next === 'match') runMatch(run);
   if (next === 'order') { if (!D.orderMode) { D.orderMode = 'store'; fillSteps('order'); } setOrderMode(); }
   if (next === 'times') syncRemind();
+  if (next === 'health') setHealth(D.hl || 'ios');
   if (next === 'credit') setCredit();
   if (next === 'evening') syncNotifCard();
   if (next === 'mymellow') fillYou();
@@ -821,6 +823,19 @@ function ctState(st) {
   if (st === 'price') { l.was = lp(l); l.p = +(l.was + 5).toFixed(2); }
   $$('#ctDemo button').forEach(b => b.classList.toggle('on', b.dataset.ct === (st || ''))); renderCart();
 }
+// Health access has three versions: iPhone, Android with Health Connect, and Android without it.
+const HL = {
+  ios: ['Connect Apple Health and mellow can read your sleep from your iPhone or watch. No watch? Your phone works too.', 'Connect Apple Health'],
+  android: ['Connect Health Connect and mellow can read your sleep from your phone or watch. No watch? Your phone works too.', 'Connect Health Connect'],
+  get: [null, 'Get Health Connect']
+};
+function setHealth(k) {
+  D.hl = k; const sc = $('.scr[data-s=health]'); sc.dataset.hl = k; const t = HL[k];
+  if (t[0]) $('#hlSub').textContent = t[0];
+  $('#hlGo').textContent = t[1];
+  $$('#hlDemo button').forEach(b => b.classList.toggle('on', b.dataset.hl === k));
+}
+$('#hlDemo').addEventListener('click', e => { const b = e.target.closest('[data-hl]'); if (b) { haptic(5); setHealth(b.dataset.hl); } });
 $('#ctDemo').addEventListener('click', e => { const b = e.target.closest('[data-ct]'); if (b) { haptic(5); ctState(b.dataset.ct); } });
 let lastRemoved = null, toastT = null;
 function startCheckout() {
@@ -1086,6 +1101,9 @@ stage.addEventListener('click', e => {
   if (act === 'findOrder') return findOrder();
   if (act === 'csTerms' || act === 'cs') { const on = a.getAttribute('aria-pressed') !== 'true'; a.setAttribute('aria-pressed', on); if (act === 'csTerms') $('#csGo').disabled = !on; return; }
   if (act === 'remTog' || act === 'remSet') { D.remind = !D.remind; syncRemind(); return; }
+  // Health access: the button opens the system sheet. Either answer moves on, because iOS never says if reading was denied.
+  if (act === 'hlGo') { haptic(8); if (D.hl === 'get') { $('#hlGo').textContent = 'Opening the Play Store…'; setTimeout(() => { if (state === 'health') setHealth('android'); }, 900); return; } $('.scr[data-s=health]').scrollTop = 0; $('#hlSheet').classList.add('on'); return; }
+  if (act === 'hlDone') { $('#hlSheet').classList.remove('on'); return setTimeout(() => go(nextOf(state)), 260); }
   if (act === 'timesGo') { if (D.remind) { $('#sysAlert').classList.add('on'); return; } return go(nextOf(state)); }
   if (act === 'notifYes') { D.remind = true; D.notifOff = false; syncRemind(); return go(nextOf(state)); }
   if (act === 'notifNo') { D.remind = false; D.notifOff = true; syncRemind(); return go(nextOf(state)); }
@@ -1514,6 +1532,7 @@ if (MASCOT === 'cloud' && window.MellowCloud) {
   const moodClouds = () => $$('#moods .md').forEach(b => { const im = $('.md-im', b), n = b.textContent.trim(); if (!im || im.dataset.cloud) return; im.dataset.cloud = 1; im.innerHTML = ''; MellowCloud.build(im, { state: MOODFACE[n] || 'awake', still: 1 }); });
   moodClouds(); new MutationObserver(moodClouds).observe($('#moods'), { childList: true });
   // The trial check-in answers are cloud faces too. 'Not for me' stays calm, never sad.
+  { const hc = $('#hlCloud'); if (hc) MellowCloud.build(hc, { state: 'awake', still: 1 }); }
   [['love', 'morning'], ['adjust', 'awake'], ['no', 'blink']].forEach(([k, f]) => { const el = $(`.ci-face.${k}`); if (el) { el.innerHTML = ''; MellowCloud.build(el, { state: f, still: 1 }); } });
   new MutationObserver(paint).observe(stage, { attributes: true, attributeFilter: ['data-s'] });
 } else if (MASCOT === 'real' && window.MellowPillow) {
