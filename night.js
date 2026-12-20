@@ -807,7 +807,7 @@ function showProduct(id) {
   D.kb = null; D.pq = 1; $('#pdQn').textContent = 1; syncVariant(); fillReviews(p); fillBundles(p);
 }
 function stickySync() { const p = SHOP.find(x => x.id === D.pid), v = vOf(p, D.sel), K = KACHING[p.id], bar = K && K.bars[D.kb ?? K.sel];
-  $('#pdStP').textContent = money(bar ? bar.p : v.p); $('#pdStV').textContent = bar ? bar.t : D.sel.join(' · '); $('.pd-st-b').disabled = !v.a; $('.pd-st-b').innerHTML = (v.a ? (p.pre ? 'Pre-order' : 'Add to sleep stack') : 'Sold out') + BAG; }
+  $('#pdStP').textContent = money(bar ? barPrice(p, D.kb ?? K.sel, D.units).p : v.p); $('#pdStV').textContent = bar ? bar.t : D.sel.join(' · '); $('.pd-st-b').disabled = !v.a; $('.pd-st-b').innerHTML = (v.a ? (p.pre ? 'Pre-order' : 'Add to sleep stack') : 'Sold out') + BAG; }
 function syncVariant() {
   const p = SHOP.find(x => x.id === D.pid), v = vOf(p, D.sel);
   $$('#pdOptW .pd-opts').forEach(g => { const gi = +g.dataset.g; $$('button', g).forEach(b => {
@@ -825,10 +825,12 @@ function addCart() {
   const p = SHOP.find(x => x.id === D.pid), vv = vOf(p, D.sel), v = D.sel.join(' · ');
   const K = KACHING[p.id], bar = K && K.bars[D.kb ?? K.sel];
   if (bar) {
-    const one = bar.q === 1 && /^1 /.test(bar.t), name = one ? v : `${bar.t} · ${v}`;
-    const n = D.pq || 1, l = D.cart.find(x => x.id === p.id && x.v === name); if (l) l.q = Math.min(l.q + n, 5); else D.cart.push({ id: p.id, v: name, q: n, p: bar.p });
+    const bi = D.kb ?? K.sel, x = barPrice(p, bi, D.units), rq = ((KRULE[p.id] || [])[bi] || {}).q || 0;
+    const uv = rq > 1 && D.units && D.units.length === rq ? unitsLabel(D.units) : v;
+    const one = bar.q === 1 && /^1 /.test(bar.t), name = one ? v : `${bar.t} · ${uv}`;
+    const n = D.pq || 1, l = D.cart.find(y => y.id === p.id && y.v === name); if (l) l.q = Math.min(l.q + n, 5); else D.cart.push({ id: p.id, v: name, q: n, p: x.p });
     const add = bar.a, chk = (D.kbAdd || {})[p.id + (D.kb ?? K.sel)] ?? (add && add.on);
-    if (add && chk && add.p) D.cart.push({ id: p.id, v: 'Add-on', q: D.pq || 1, p: add.p, name: add.t.replace(/^\+\s*|^Add\s+/, '').replace(/!$/, '') });
+    if (add && chk && add.p) D.cart.push({ id: p.id, v: 'Add-on', q: D.pq || 1, p: add.p, im: ADD_IM[p.id], name: add.t.replace(/^\+\s*|^Add\s+/, '').replace(/!$/, '') });
   } else { const n = D.pq || 1, l = D.cart.find(x => x.id === p.id && x.v === v); if (l) l.q = Math.min(l.q + n, 5); else D.cart.push({ id: p.id, v, q: n, p: vv.p }); }
   bagCount(); const b = $('.pd-add'); b.innerHTML = 'Added · See your sleep stack' + BAG; b.classList.add('added'); b.dataset.act = ''; b.dataset.go = 'cart';
   setTimeout(() => { if (state !== 'product') return; b.innerHTML = 'Add to sleep stack' + BAG; b.classList.remove('added'); b.dataset.act = 'addCart'; delete b.dataset.go; }, 2600);
@@ -839,7 +841,7 @@ function cartDue() { return D.cart.reduce((a, l) => { const p = SHOP.find(x => x
 function lineHTML(l, edit) {
   const p = SHOP.find(x => x.id === l.id);
   if (edit && l.so) return `<li class="cl so"><span class="cl-im" style="background-image:url(${pim(p)})"></span><div class="cl-t"><b>${l.name || p.t}</b><span>${l.v}</span><span class="cl-so">Sold out</span></div><button class="cl-rm" data-rm="${l.id}" data-v="${l.v}">Remove</button></li>`;
-  return `<li class="cl"><span class="cl-im${l.name ? ' addon' : ''}" style="background-image:url(${pim(p)})"></span><div class="cl-t"><b>${l.name || p.t}</b><span>${l.v}</span>${edit ? `<div class="qs" data-id="${l.id}" data-v="${l.v}"><button data-q="-1" aria-label="${l.q === 1 ? 'Remove' : 'One less'}">${l.q === 1 ? '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>' : '−'}</button><em>${l.q}</em><button data-q="1" aria-label="One more" ${l.q >= 5 ? 'disabled' : ''}>+</button></div>${l.q >= 5 ? '<span class="cl-cap">Only 5 per order</span>' : ''}` : `<span>Qty ${l.q}</span>`}</div><b class="cl-p">${money(lp(l) * l.q)}</b></li>`;
+  return `<li class="cl"><span class="cl-im${l.name ? ' addon' : ''}" style="background-image:url(${l.im || pim(p)})"></span><div class="cl-t"><b>${l.name || p.t}</b><span>${l.v}</span>${edit ? `<div class="qs" data-id="${l.id}" data-v="${l.v}"><button data-q="-1" aria-label="${l.q === 1 ? 'Remove' : 'One less'}">${l.q === 1 ? '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>' : '−'}</button><em>${l.q}</em><button data-q="1" aria-label="One more" ${l.q >= 5 ? 'disabled' : ''}>+</button></div>${l.q >= 5 ? '<span class="cl-cap">Only 5 per order</span>' : ''}` : `<span>Qty ${l.q}</span>`}</div><b class="cl-p">${money(lp(l) * l.q)}</b></li>`;
 }
 function renderCart() {
   const has = D.cart.length > 0;
@@ -1098,17 +1100,52 @@ $('#rvChips').addEventListener('click', e => {
 });
 
 // Kaching bundles, exactly as rendered on mellowsleep.com product pages (13 Dec 2026): order, pre-selected card, badges, savings, prices and add-ons.
-const KACHING = {"cloud-alignment-pillow":{"guide":"Size Guide: Under 5'7 Tall = Regular · Above 5'7 Tall = High","sel":0,"bars":[{"t":"2 Pillow Bundle","b":"MOST POPULAR","s":"You save $110.01 (55% off)","p":89.99,"w":200.0,"q":2,"a":{"t":"+2 Cooling Pillowcases at $19.99!","p":19.99,"w":39.98,"on":true}},{"t":"Family Bundle 4 Pillows","b":"BEST VALUE","s":"You save $248.01 (62% off)","p":151.99,"w":400.0,"q":4,"a":{"t":"+4 Cooling Pillowcases For Only $29.99!","p":29.99,"w":79.96,"on":true}},{"t":"1 Pillow","b":"","s":"You save $50.01 (50% off)","p":49.99,"w":100.0,"q":1,"a":{"t":"+1 Cooling Pillowcase (Protect & Cool)","p":9.99,"w":19.99,"on":true}}]},"marshmellow-comforter":{"sel":1,"bars":[{"t":"1 MarshMellow Comforter","b":"","s":"You save $110.01 (55% off)","p":89.99,"w":200.0,"q":1,"a":{"t":"+2 CloudAlign™ Pillow","p":69.99,"w":200.0,"on":true}},{"t":"2 MarshMellow Comforters","b":"BEST VALUE","s":"You save $256.01 (64% off)","p":143.99,"w":400.0,"q":2,"a":{"t":"+4 CloudAlign™ Pillows","p":149.99,"w":400.0,"on":true}},{"t":"Comforter + Sheet Set","b":"MOST POPULAR","s":"You save $157.01 (51% off)","p":149.98,"w":306.99,"q":1,"a":{"t":"+2 CloudAlign™ Pillows","p":null,"w":null,"on":true}}]},"mellow-puff-pillow":{"sel":0,"bars":[{"t":"1 Pillow","b":"","s":"You save $25.00 (36% off)","p":44.99,"w":69.99,"q":1,"a":{"t":"+2 Cooling Pillowcases","p":9.99,"w":54.99,"on":true}},{"t":"2 Puff Pillows","b":"MOST POPULAR","s":"You save $59.99 (43% off)","p":79.99,"w":139.98,"q":2,"a":{"t":"+2 Cooling Pillowcases (Protect & Cool)","p":9.99,"w":54.99,"on":true}},{"t":"4 Pillows","b":"BEST VALUE","s":"You save $149.97 (54% off)","p":129.99,"w":279.96,"q":4,"a":{"t":"+4 Cooling Pillowcases (Protect & Cool)","p":19.99,"w":109.98,"on":true}}]},"cloud-cold-comforter-white":{"sel":2,"bars":[{"t":"1 Comforter","b":"","s":"You save $75.00 (63% off)","p":44.99,"w":119.99,"q":1,"a":null},{"t":"Holiday Guest Room · Twin","b":"","s":"You save $139.98 (67% off)","p":69.99,"w":209.97,"q":1,"a":null},{"t":"Holiday Guest Room · Full/Queen","b":"MOST POPULAR","s":"You save $144.98 (64% off)","p":79.99,"w":224.97,"q":1,"a":null,"inc":"CloudCool Cooling Comforter + 2 Waterproof & Stain-Resistant Hotel Pillows"},{"t":"Holiday Guest Room · King","b":"","s":"You save $164.98 (65% off)","p":89.99,"w":254.97,"q":1,"a":null}]},"cloudcool-cooling-sheet-set":{"sel":1,"bars":[{"t":"Just the Sheet Set","b":"","s":"You save $24.00 (22% off)","p":82.99,"w":106.99,"q":1,"a":{"t":"+2x Cooling Pillowcases $19.99","p":19.99,"w":109.98,"on":true}},{"t":"Cooling Sheet + Duvet Set","b":"MOST POPULAR","s":"You save $41.99 (22% off)","p":144.99,"w":186.98,"q":1,"a":{"t":"+2 Cooling Pillowcases $19.99","p":19.99,"w":109.98,"on":true}},{"t":"2 Sheet Sets","b":"BEST VALUE","s":"You save $64.58 (30% off)","p":149.4,"w":213.98,"q":2,"a":{"t":"+2 Cooling Pillowcases $19.99","p":19.99,"w":109.98,"on":true}}]},"ploof-pillow":{"sel":1,"bars":[{"t":"1 Pillow","b":"","s":"You save $25.00 (42% off)","p":34.99,"w":59.99,"q":1,"a":{"t":"+2 Cooling Pillowcases","p":9.99,"w":54.99,"on":true}},{"t":"2 Ploof Pillows","b":"MOST POPULAR","s":"You save $54.99 (46% off)","p":64.99,"w":119.98,"q":2,"a":{"t":"+2 Cooling Pillowcases (Protect & Cool)","p":9.99,"w":54.99,"on":true}},{"t":"4 Pillows","b":"BEST VALUE","s":"You save $139.97 (58% off)","p":99.99,"w":239.96,"q":4,"a":{"t":"+4 Cooling Pillowcases (Protect & Cool)","p":19.99,"w":109.98,"on":true}}]},"pebble-pillow":{"sel":1,"bars":[{"t":"1 Pebble Pillow","b":"","s":"You save $25.00 (36% off)","p":44.99,"w":69.99,"q":1,"a":{"t":"Add 1 Cloud Throw Blanket","p":34.99,"w":89.99,"on":true}},{"t":"2 Pebble Pillows","b":"MOST POPULAR","s":"You save $59.99 (43% off)","p":79.99,"w":139.98,"q":2,"a":{"t":"Add 1 Cloud Throw Blanket","p":34.99,"w":89.99,"on":false}},{"t":"4 Pebble Pillows","b":"BEST VALUE","s":"You save $144.97 (52% off)","p":134.99,"w":279.96,"q":4,"a":{"t":"Add 2 Cloud Throw Blankets","p":69.98,"w":179.98,"on":true}}]},"adjustable-weighted-eye-mask":{"sel":1,"bars":[{"t":"1 Mask","b":"","s":"You save $40.00 (67% off)","p":19.99,"w":59.99,"q":1,"a":null},{"t":"2 Masks","b":"MOST POPULAR","s":"You save $89.99 (75% off)","p":29.99,"w":119.98,"q":2,"a":null}]}};
+const KACHING = {"cloud-alignment-pillow":{"guide":"Size Guide: Under 5'7 Tall = Regular · Above 5'7 Tall = High","sel":0,"bars":[{"t":"2 Pillow Bundle","b":"MOST POPULAR","s":"You save $110.01 (55% off)","p":89.99,"w":200.0,"q":2,"a":{"t":"+2 Cooling Pillowcases at $19.99!","p":19.99,"w":39.98,"on":true}},{"t":"Family Bundle 4 Pillows","b":"BEST VALUE","s":"You save $248.01 (62% off)","p":151.99,"w":400.0,"q":4,"a":{"t":"+4 Cooling Pillowcases For Only $29.99!","p":29.99,"w":79.96,"on":true}},{"t":"1 Pillow","b":"","s":"You save $50.01 (50% off)","p":49.99,"w":100.0,"q":1,"a":{"t":"+1 Cooling Pillowcase (Protect & Cool)","p":9.99,"w":19.99,"on":true}}]},"marshmellow-comforter":{"sel":1,"bars":[{"t":"1 MarshMellow Comforter","b":"","s":"You save $110.01 (55% off)","p":89.99,"w":200.0,"q":1,"a":{"t":"+2 CloudAlign™ Pillow","p":69.99,"w":200.0,"on":true}},{"t":"2 MarshMellow Comforters","b":"BEST VALUE","s":"You save $256.01 (64% off)","p":143.99,"w":400.0,"q":2,"a":{"t":"+4 CloudAlign™ Pillows","p":149.99,"w":400.0,"on":true}},{"t":"Comforter + Sheet Set","b":"MOST POPULAR","s":"You save $157.01 (51% off)","p":149.98,"w":306.99,"q":1,"a":{"t":"+2 CloudAlign™ Pillows","p":79.99,"w":200.0,"on":true}}]},"mellow-puff-pillow":{"sel":0,"bars":[{"t":"1 Pillow","b":"","s":"You save $25.00 (36% off)","p":44.99,"w":69.99,"q":1,"a":{"t":"+2 Cooling Pillowcases","p":9.99,"w":54.99,"on":true}},{"t":"2 Puff Pillows","b":"MOST POPULAR","s":"You save $59.99 (43% off)","p":79.99,"w":139.98,"q":2,"a":{"t":"+2 Cooling Pillowcases (Protect & Cool)","p":9.99,"w":54.99,"on":true}},{"t":"4 Pillows","b":"BEST VALUE","s":"You save $149.97 (54% off)","p":129.99,"w":279.96,"q":4,"a":{"t":"+4 Cooling Pillowcases (Protect & Cool)","p":19.99,"w":109.98,"on":true}}]},"cloud-cold-comforter-white":{"sel":2,"bars":[{"t":"1 Comforter","b":"","s":"You save $75.00 (63% off)","p":44.99,"w":119.99,"q":1,"a":null},{"t":"Holiday Guest Room · Twin","b":"","s":"You save $139.98 (67% off)","p":69.99,"w":209.97,"q":1,"a":null},{"t":"Holiday Guest Room · Full/Queen","b":"MOST POPULAR","s":"You save $144.98 (64% off)","p":79.99,"w":224.97,"q":1,"a":null,"inc":"CloudCool Cooling Comforter + 2 Waterproof & Stain-Resistant Hotel Pillows"},{"t":"Holiday Guest Room · King","b":"","s":"You save $164.98 (65% off)","p":89.99,"w":254.97,"q":1,"a":null}]},"cloudcool-cooling-sheet-set":{"sel":1,"bars":[{"t":"Just the Sheet Set","b":"","s":"You save $24.00 (22% off)","p":82.99,"w":106.99,"q":1,"a":{"t":"+2x Cooling Pillowcases $19.99","p":19.99,"w":109.98,"on":true}},{"t":"Cooling Sheet + Duvet Set","b":"MOST POPULAR","s":"You save $41.99 (22% off)","p":144.99,"w":186.98,"q":1,"a":{"t":"+2 Cooling Pillowcases $19.99","p":19.99,"w":109.98,"on":true}},{"t":"2 Sheet Sets","b":"BEST VALUE","s":"You save $64.58 (30% off)","p":149.4,"w":213.98,"q":2,"a":{"t":"+2 Cooling Pillowcases $19.99","p":19.99,"w":109.98,"on":true}}]},"ploof-pillow":{"sel":1,"bars":[{"t":"1 Pillow","b":"","s":"You save $25.00 (42% off)","p":34.99,"w":59.99,"q":1,"a":{"t":"+2 Cooling Pillowcases","p":9.99,"w":54.99,"on":true}},{"t":"2 Ploof Pillows","b":"MOST POPULAR","s":"You save $54.99 (46% off)","p":64.99,"w":119.98,"q":2,"a":{"t":"+2 Cooling Pillowcases (Protect & Cool)","p":9.99,"w":54.99,"on":true}},{"t":"4 Pillows","b":"BEST VALUE","s":"You save $139.97 (58% off)","p":99.99,"w":239.96,"q":4,"a":{"t":"+4 Cooling Pillowcases (Protect & Cool)","p":19.99,"w":109.98,"on":true}}]},"pebble-pillow":{"sel":1,"bars":[{"t":"1 Pebble Pillow","b":"","s":"You save $25.00 (36% off)","p":44.99,"w":69.99,"q":1,"a":{"t":"Add 1 Cloud Throw Blanket","p":34.99,"w":89.99,"on":true}},{"t":"2 Pebble Pillows","b":"MOST POPULAR","s":"You save $59.99 (43% off)","p":79.99,"w":139.98,"q":2,"a":{"t":"Add 1 Cloud Throw Blanket","p":34.99,"w":89.99,"on":false}},{"t":"4 Pebble Pillows","b":"BEST VALUE","s":"You save $144.97 (52% off)","p":134.99,"w":279.96,"q":4,"a":{"t":"Add 2 Cloud Throw Blankets","p":69.98,"w":179.98,"on":true}}]},"adjustable-weighted-eye-mask":{"sel":1,"bars":[{"t":"1 Mask","b":"","s":"You save $40.00 (67% off)","p":19.99,"w":59.99,"q":1,"a":null},{"t":"2 Masks","b":"MOST POPULAR","s":"You save $89.99 (75% off)","p":29.99,"w":119.98,"q":2,"a":null}]}};
+// Kaching deal rules from each product page (20 Dec 2026). amt = dollars off each unit, pct = percent off,
+// xp/xw = the second product in a bundle at its fixed price, fix = a set price that does not change with options.
+const KRULE = {
+  'cloud-alignment-pillow': [{ q: 2, dt: 'amt', dv: 5 }, { q: 4, dt: 'pct', dv: 24 }, { q: 1 }],
+  'marshmellow-comforter': [{ q: 1 }, { q: 2, dt: 'pct', dv: 20 }, { q: 1, xp: 59.99, xw: 106.99 }],
+  'mellow-puff-pillow': [{ q: 1 }, { q: 2, dt: 'amt', dv: 5 }, { q: 4, dt: 'amt', dv: 12.5 }],
+  'cloud-cold-comforter-white': [{ q: 1 }, { fix: 1 }, { fix: 1 }, { fix: 1 }],
+  'cloudcool-cooling-sheet-set': [{ q: 1 }, { fix: 1 }, { q: 2, dt: 'pct', dv: 10 }],
+  'ploof-pillow': [{ q: 1 }, { q: 2, dt: 'amt', dv: 2.5 }, { q: 4, dt: 'amt', dv: 10 }],
+  'pebble-pillow': [{ q: 1 }, { q: 2, dt: 'amt', dv: 5 }, { q: 4, dt: 'amt', dv: 11.3 }],
+  'adjustable-weighted-eye-mask': [{ q: 1 }, { fix: 1 }]
+};
+// Add-on photos where the app has one; other add-ons keep the product's photo.
+const ADD_IM = { 'marshmellow-comforter': 'assets/shop/cloud-alignment-pillow.jpg', 'pebble-pillow': 'assets/shop/x-cloud-throw-blanket.jpg' };
+// The store rounds a deal up to the next .99 (170.21 → 170.99).
+const r99 = x => Math.ceil(x - .99 - 1e-9) + .99;
+const unitP = (r, v) => r.dt === 'amt' ? v.p - r.dv : r.dt === 'pct' ? v.p * (1 - r.dv / 100) : v.p;
+// Price of deal bar i for these units (one option list per unit). Defaults to the chosen options for every unit.
+function barPrice(p, i, units) {
+  const b = KACHING[p.id].bars[i], r = (KRULE[p.id] || [])[i];
+  if (!r || r.fix) return { p: b.p, w: b.w };
+  const us = units && units.length === r.q ? units : Array.from({ length: r.q }, () => D.sel), vs = us.map(o => vOf(p, o));
+  const raw = vs.reduce((a, v) => a + unitP(r, v), 0) + (r.xp || 0);
+  // Round to .99 only where the store does for this deal: check the rule against the stored lowest price.
+  const lo = p.vars.reduce((a, v) => v.p < a.p ? v : a), rounds = r.dt && Math.abs(r99(r.q * unitP(r, lo) + (r.xp || 0)) - b.p) < .005;
+  return { p: Math.round((rounds ? r99(raw) : raw) * 100) / 100, w: Math.round((vs.reduce((a, v) => a + v.w, 0) + (r.xw || 0)) * 100) / 100 };
+}
+const saveTxt = (x, b) => x.w > x.p ? `You save ${money(x.w - x.p)} (${Math.round((x.w - x.p) / x.w * 100)}% off)` : b.s;
+// Each unit in a multi-pack has its own colour and size, like the website. A new main option or deal resets them.
+function ensureUnits(p, q) {
+  const key = `${p.id}|${D.kb}|${D.sel.join()}`;
+  if (D.unitKey !== key || !D.units || D.units.length !== q) { D.unitKey = key; D.units = Array.from({ length: q }, () => D.sel.slice()); }
+}
+const unitsLabel = us => us.every(u => u.join() === us[0].join()) ? us[0].join(' · ') : us.map(u => u.join(' · ')).join(', ');
 function fillBundles(p) {
   const K = KACHING[p.id]; $('#pdKb').style.display = K ? '' : 'none'; if (!K) return;
   if (D.kb == null || !K.bars[D.kb]) D.kb = K.sel;
   $('#kbGuide').textContent = (K.guide || '').replace(' · ', '\n'); $('#kbGuide').style.display = K.guide ? '' : 'none';
   D.kbAdd = D.kbAdd || {};
+  const rq = ((KRULE[p.id] || [])[D.kb] || {}).q || 0; ensureUnits(p, rq);
   $('#kbList').innerHTML = K.bars.map((b, i) => {
-    const on = i === D.kb, add = b.a, chk = D.kbAdd[p.id + i] ?? (add && add.on);
-    const units = on && b.q > 1 && p.opts.length ? `<div class="kb-u"><span>${p.opts.map(g => g.n === 'Colour' ? 'Color' : g.n === 'Loft' ? 'Size' : g.n).join(', ')}</span>${Array.from({ length: b.q }, (_, k) => `<div class="kb-ur"><em>#${k + 1}</em>${p.opts.map((g, gi) => `<span class="kb-sel">${D.sel[gi]}</span>`).join('')}</div>`).join('')}</div>` : '';
+    const on = i === D.kb, add = b.a, chk = D.kbAdd[p.id + i] ?? (add && add.on), x = barPrice(p, i, on ? D.units : null);
+    const units = on && rq > 1 && p.opts.length ? `<div class="kb-u"><span>${p.opts.map(g => g.n === 'Colour' ? 'Color' : g.n === 'Loft' ? 'Size' : g.n).join(', ')}</span>${D.units.map((u, k) => `<div class="kb-ur"><em>#${k + 1}</em>${p.opts.map((g, gi) => `<select class="kb-sel" data-u="${k}" data-g="${gi}" aria-label="${g.n} for item ${k + 1}">${g.v.map(val => { const o = u.slice(); o[gi] = val; const ok = vOf(p, o).a; return `<option${val === u[gi] ? ' selected' : ''}${ok ? '' : ' disabled'}>${val}${ok ? '' : ' (sold out)'}</option>`; }).join('')}</select>`).join('')}</div>`).join('')}</div>` : '';
     return `<div class="kb-c${on ? ' on' : ''}" data-kb="${i}" role="radio" aria-checked="${on}" tabindex="0">${b.b ? `<span class="kb-tag">${b.b}</span>` : ''}
-      <div class="kb-h"><i></i><div class="kb-t"><b>${b.t}</b><span>${b.s}</span></div><div class="kb-pr"><b>${money(b.p)}</b><s>${money(b.w)}</s></div></div>
+      <div class="kb-h"><i></i><div class="kb-t"><b>${b.t}</b><span>${saveTxt(x, b)}</span></div><div class="kb-pr"><b>${money(x.p)}</b><s>${money(x.w)}</s></div></div>
       ${b.inc ? `<p class="kb-inc">${b.inc}</p>` : ''}${units}
       ${add ? `<label class="kb-a" data-add="${i}"><input type="checkbox" ${chk ? 'checked' : ''}><span>${add.t}</span>${add.p ? `<span class="kb-ap"><b>${money(add.p)}</b><s>${money(add.w)}</s></span>` : ''}</label>` : ''}</div>`;
   }).join('');
@@ -1117,7 +1154,12 @@ $('#kbList').addEventListener('click', () => setTimeout(stickySync, 0));
 $('#kbList').addEventListener('click', e => {
   const p = SHOP.find(x => x.id === D.pid);
   const a = e.target.closest('[data-add]'); if (a) { if (e.target.tagName === 'INPUT') { D.kbAdd[p.id + a.dataset.add] = e.target.checked; } return; }
+  if (e.target.closest('.kb-u')) return;
   const c = e.target.closest('[data-kb]'); if (!c) return; haptic(5); D.kb = +c.dataset.kb; fillBundles(p);
+});
+$('#kbList').addEventListener('change', e => {
+  const sl = e.target.closest('select.kb-sel'); if (!sl) return; haptic(5);
+  D.units[+sl.dataset.u][+sl.dataset.g] = sl.value; fillBundles(SHOP.find(x => x.id === D.pid)); stickySync();
 });
 
 if (D.cart.length === 0) D.cart.push({ id: 'cloud-alignment-pillow', v: 'White · Regular', q: 1, p: 49.99 }, { id: 'cloudcool-cooling-sheet-set', v: 'White · Twin XL', q: 1, p: 82.99 });

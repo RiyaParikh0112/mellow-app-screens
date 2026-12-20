@@ -1370,3 +1370,6 @@ button.cs{text-align:left;padding:0}
 .pd-sw button.so{opacity:.45}
 .pd-sw button.so::after{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:1.5px;background:#4D4184;transform:rotate(45deg)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* per-unit pickers in multi-pack deals */
+select.kb-sel{appearance:none;-webkit-appearance:none;border:0;font:inherit;font-size:13px;color:inherit;padding:6px 24px 6px 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234D4184' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center;min-width:0;flex:1 1 0}
