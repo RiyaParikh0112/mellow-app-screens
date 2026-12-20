@@ -21,9 +21,30 @@ Add `?at=<screen>` to the URL. Example: `night.html?at=cart`.
 | Area | Screens |
 | --- | --- |
 | Onboarding | `open` `welcome` `update` `signin` `match` `order` `pick` `habits` `about` `times` `health` `consent` |
-| Night loop | `evening` `today` `sounds` `brset` `breathe` `sleep` `lapse` `summary` `week` `bed` `checkin` `reminder` |
+| Evening and night | `evening` `winddown` `reminder` `brset` `breathe` `sleep` `lapse` |
+| Morning | `morning` `summary` `week` `bed` `today` `checkin` |
+| Always there | `sounds` |
 | Storefront | `shop` `search` `product` `reviews` `cart` `thanks` |
 | Orders and account | `mymellow` `settings` `orders` `odetail` `morders` `link` |
+
+## Time of day
+
+The whole app takes one theme from the time the app opens. Shop, Sounds and You follow it too.
+
+| Time | Theme | Home opens on |
+| --- | --- | --- |
+| 5 am to 11 am | Morning: peach | `today` ("Morning, Maya") |
+| 11 am to 5 pm | Day: cream | `today` ("Good afternoon, Maya") |
+| 5 pm to wind-down | Evening: lavender | `evening` |
+| Wind-down to 5 am | Night: plum | `winddown`. The Shop tab is hidden until morning. |
+
+The night story moves the time on: wind-down makes it night, and the morning screen makes it morning.
+
+To preview a time, add `&tod=morning`, `day`, `evening` or `night` to the URL, or use the Morning / Day / Evening / Night buttons at the bottom right. Example: `night.html?at=sounds&tod=night`.
+
+## Product options
+
+Every product has all the colours and sizes from mellowsleep.com, with the price, compare-at price and stock of each variant. Colour is a row of swatches. The first photo changes to the chosen colour. A sold-out colour has a slash through it.
 
 ## Preview states
 
