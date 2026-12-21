@@ -1373,3 +1373,20 @@ button.cs{text-align:left;padding:0}
 
 /* per-unit pickers in multi-pack deals */
 select.kb-sel{appearance:none;-webkit-appearance:none;border:0;font:inherit;font-size:13px;color:inherit;padding:6px 24px 6px 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234D4184' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center;min-width:0;flex:1 1 0}
+
+/* v4 onboarding states: sign-in and order errors, preview switches, the policy sheet */
+.ob-err{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(192,57,43,.08);font:500 14px/1.4 var(--body);color:#8F2A20}
+.ob-err p{margin:0 0 4px}.ob-err .link{color:#4D4184;font-weight:600;margin-right:14px}
+.si-err{position:absolute;left:20px;right:20px;bottom:196px;margin:0}
+.si-demo{position:absolute;left:20px;right:20px;bottom:300px;margin:0;justify-content:center}
+.sso-b.busy{opacity:.7}.sso-b.busy svg{animation:spin 1s linear infinite}
+.sso-b:disabled{cursor:default}
+.cs-r u,.si-fine u,.hl-pp u{cursor:pointer;text-underline-offset:2px}
+.pol{position:absolute;inset:0;z-index:40;background:rgba(23,19,46,.4);display:flex;align-items:flex-end}
+.pol[hidden]{display:none}
+.pol-s{width:100%;background:#FBF7F4;border-radius:28px 28px 0 0;padding:12px 20px 34px;display:flex;flex-direction:column;gap:10px;color:#1D252D}
+.pol-grab{align-self:center;width:36px;height:5px;border-radius:3px;background:rgba(46,38,96,.2)}
+.pol-s h2{margin:6px 0 0;font:500 22px/1.2 var(--disp);color:#4D4184}
+.pol-s p{margin:0 0 8px;font:400 15px/1.45 var(--body)}
+.pol-s .cta.pol-done{position:relative;left:auto;right:auto;bottom:auto}
+.ob-err div{display:flex;gap:18px}.ob-err .link{margin:0}

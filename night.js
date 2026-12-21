@@ -251,10 +251,10 @@ let state = 'open', flowRun = 0;
 
 /* R1: four ways in. The door decides who the app already knows. */
 const DOORS = {
-  dtc: { owner: true, product: 'CloudAlign Pillow', img: 'pillow', meta: 'Ordered Oct 2', trial: 12 },
+  dtc: { owner: true, product: 'CloudAlign Pillow', img: 'pillow', meta: 'Ordered Oct 2 · mellowsleep.com', trial: 12 },
   market: { owner: true, product: 'CloudAlign Pillow', img: 'pillow', meta: 'Bought on Amazon · Oct 28', trial: 0 },
   new: { owner: false },
-  v0: { owner: true, product: 'CloudCool Cooling Comforter', img: 'comforter', meta: 'Ordered Aug 14', trial: 0 }
+  v0: { owner: true, product: 'CloudCool Cooling Comforter', img: 'comforter', meta: 'Ordered Aug 14 · mellowsleep.com', trial: 0 }
 };
 const DOORS0 = JSON.parse(JSON.stringify(DOORS));
 const FLOWS = {
@@ -321,7 +321,7 @@ function fillOwner() {
   $$('.sugg-im.pillow').forEach(el => el.style.setProperty('--pimg', `url("${window.MELLOW_PILLOW}")`));
   if (!d.owner) return;
   $('#mtProd').textContent = d.product; $('#mtMeta').textContent = d.meta;
-  $('#mtTrial').textContent = d.trial ? `Night ${d.trial} of your 30-night trial` : 'Care guide ready';
+  $('#mtTrial').textContent = d.trial ? `Night ${d.trial} of 30` : 'Care guide ready';
   const short = d.product.split(' ')[0];
   $('#mtU1').textContent = `Care tips for your ${short}`;
   $('#ownTitle').textContent = `Your ${short}`;
@@ -397,10 +397,9 @@ function markLoop(on) {
   markT = setTimeout(tick, 900);
 }
 function fillSteps(next) {
-  // Marketplace buyers always see the order step, so their total never grows from 8 to 9 midway.
-  const f = flow().filter(x => x !== 'welcome' && x !== 'update' && (x !== 'order' || D.orderMode || D.door === 'market'));
-  // A mellow.com customer can still reach the order screen ("Use another email"). It counts as part of the match step, so Back works and the total never changes.
-  const i = next === 'order' && !f.includes('order') ? f.indexOf('match') : f.indexOf(next);
+  // v4: the order-number and code screens count as step 2 for every door, so the total never changes.
+  const f = flow().filter(x => x !== 'welcome' && x !== 'update' && x !== 'order');
+  const i = f.indexOf(next === 'order' ? 'match' : next);
   const el = $(`.scr[data-s=${next}] .steps`); if (!el || i < 0) return;
   el.innerHTML = `<button class="ob-back" data-act="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button><span class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="${f.length}" aria-valuenow="${i + 1}" aria-label="Step ${i + 1} of ${f.length}">${f.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</span><em>${i + 1} of ${f.length}</em>`;
 }
@@ -575,14 +574,40 @@ function orCheck() {
 }
 $('#orIn').addEventListener('input', orCheck);
 $$('#orStores button').forEach(b => b.addEventListener('click', () => { haptic(5); setStore(b.textContent); }));
+// v4 error copy for the order step. Order numbers get Try again / Skip for now; codes get Resend code.
+const OR_ERR = {
+  order: ['We couldn\'t find that order. Check the number, or skip for now and add it later in Settings.', 'Try again', 'Skip for now'],
+  code: ['That code doesn\'t match. Check the latest email from mellow.', 'Resend code', null]
+};
+function orErr(k) {
+  const el = $('#orErr'); el.hidden = !k; if (!k) return;
+  const [t, a, b] = OR_ERR[k]; $('#orErrT').textContent = t; $('#orErrA').textContent = a;
+  $('#orErrB').hidden = !b; if (b) $('#orErrB').textContent = b;
+}
+// v4 sign-in states: loading on the tapped button, failed, cancelled (no message), offline.
+const SI_ERR = {
+  fail: 'Sign-in didn\'t complete. Try again, or use another account.',
+  offline: 'You\'re offline. mellow needs a connection to sign you in.'
+};
+async function signIn(b) {
+  const run = flowRun; $('#siErr').hidden = true;
+  $$('.sso-b').forEach(x => x.disabled = true); b.classList.add('busy');
+  await wait(reduced ? 150 : 800); if (run !== flowRun) return;
+  $$('.sso-b').forEach(x => x.disabled = false); b.classList.remove('busy');
+  const k = D.si || 'ok';
+  if (k === 'cancel') return;                       // cancelled: stay, no message
+  if (SI_ERR[k]) { $('#siErrT').textContent = SI_ERR[k]; $('#siErr').hidden = false; haptic(20); return; }
+  go(nextOf('signin'));
+}
 async function findOrder() {
   const sc = $('.scr[data-s=order]'), btn = $('#orGo');
   if (sc.classList.contains('ok')) return go(nextOf('order'));
   if (D.orderMode === 'email' && !sc.classList.contains('sent')) { sc.classList.add('sent'); btn.textContent = 'Confirm'; haptic(8); return; }
-  btn.textContent = 'Checking…'; const run = flowRun;
+  btn.textContent = 'Checking…'; const run = flowRun; orErr(null);
   await wait(reduced ? 150 : 1100); if (run !== flowRun) return;
+  if (D.orFail) { btn.textContent = D.orderMode === 'email' ? 'Confirm' : 'Find my order'; haptic(20); return orErr(D.orderMode === 'email' ? 'code' : 'order'); }
   D.owner = true; stage.dataset.owner = '';
-  const d = DOORS.dtc; DOORS[D.door] = { ...DOORS[D.door], owner: true, product: d.product, img: 'pillow', meta: D.orderMode === 'email' ? 'Ordered Oct 2' : $('#okMeta').textContent, trial: D.orderMode === 'email' ? 12 : 0 };
+  const d = DOORS.dtc; DOORS[D.door] = { ...DOORS[D.door], owner: true, product: d.product, img: 'pillow', meta: D.orderMode === 'email' ? 'Ordered Oct 2 · mellowsleep.com' : $('#okMeta').textContent, trial: D.orderMode === 'email' ? 12 : 0 };
   fillOwner();
   $('#okMeta').textContent = DOORS[D.door].meta;
   sc.classList.add('ok'); btn.textContent = 'Continue'; haptic(14);
@@ -876,6 +901,8 @@ function setHealth(k) {
   $('#hlGo').textContent = t[1];
   $$('#hlDemo button').forEach(b => b.classList.toggle('on', b.dataset.hl === k));
 }
+$('#siDemo').addEventListener('click', e => { const b = e.target.closest('[data-si]'); if (!b) return; e.stopPropagation(); haptic(5); D.si = b.dataset.si; $('#siErr').hidden = true; $$('#siDemo button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#orDemo').addEventListener('click', e => { const b = e.target.closest('[data-or]'); if (!b) return; e.stopPropagation(); haptic(5); D.orFail = b.dataset.or === 'fail'; orErr(null); $$('#orDemo button').forEach(x => x.classList.toggle('on', x === b)); });
 $('#hlDemo').addEventListener('click', e => { const b = e.target.closest('[data-hl]'); if (b) { haptic(5); setHealth(b.dataset.hl); } });
 $('#ctDemo').addEventListener('click', e => { const b = e.target.closest('[data-ct]'); if (b) { haptic(5); ctState(b.dataset.ct); } });
 let lastRemoved = null, toastT = null;
@@ -1174,7 +1201,12 @@ stage.addEventListener('click', e => {
   if (act === 'pgSkip' || act === 'pgSignin') return go(nextOf(state));
   if (act === 'windNow') { S.night.snap(Math.max(S.night.x, .3)); return go('winddown'); }
   if (act === 'back') { const p = D.hist.pop(); if (p) { goingBack = true; return go(p); } return; }
-  if (act === 'sso') return go(nextOf('signin'));
+  if (act === 'sso') return signIn(a);
+  if (act === 'siRetry') { $('#siErr').hidden = true; return; }
+  if (act === 'orRetry') { orErr(null); $('#orIn').focus(); return; }
+  if (act === 'orSkip') { orErr(null); return go(nextOf('order')); }
+  if (act === 'pol') { $('#polH').textContent = a.dataset.pol === 'terms' ? 'Terms' : 'Privacy policy'; $('#pol').hidden = false; return; }
+  if (act === 'polClose') { $('#pol').hidden = true; return; }
   if (act === 'otherEmail') { D.orderMode = 'email'; return go('order'); }
   if (act === 'buySite') { D.orderMode = 'email'; return go('order'); }
   if (act === 'buyStore') { D.orderMode = 'store'; return go('order'); }
