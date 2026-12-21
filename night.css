@@ -1390,3 +1390,6 @@ select.kb-sel{appearance:none;-webkit-appearance:none;border:0;font:inherit;font
 .pol-s p{margin:0 0 8px;font:400 15px/1.45 var(--body)}
 .pol-s .cta.pol-done{position:relative;left:auto;right:auto;bottom:auto}
 .ob-err div{display:flex;gap:18px}.ob-err .link{margin:0}
+
+/* Welcome slide-order preview (A/B) */
+.pg-demo{position:absolute;left:20px;right:20px;top:128px;margin:0;justify-content:center;z-index:5}

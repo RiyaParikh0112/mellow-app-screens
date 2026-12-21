@@ -333,7 +333,7 @@ const hide = () => pose(195, -300, .5, 0);
 const POSE = {
   // Welcome pager: the cloud moves a little per slide. No pillow anywhere; slide 3 uses tags like slide 2.
   welcome: () => {
-    const y = [320, 286, 292][D.slide || 0], s = [.66, .6, .6][D.slide || 0];
+    const c = D.pgOrder[D.slide || 0], y = [320, 286, 292][c], s = [.66, .6, .6][c];
     // On arrival the cloud fades in where it belongs. It never rises up through the headline.
     if (S.pa.x < .1) { S.px.snap(195); S.py.snap(y); S.ps.snap(s); }
     pose(195, y, s, 1, .45); setTimeout(() => window.mellowCloudFace && window.mellowCloudFace(), 0);
@@ -350,7 +350,7 @@ function pose(x, y, s, a, inf) { S.px.target(x); S.py.target(y); S.ps.target(s);
 // [title, why it exists, jobs (h = nightly habit, i = knows the owner, p = purchase moment), the number that proves it]
 const NOTES = {
   open: ['Opening', "The logo's two bars step forward, become the pause control, then part like curtains. The brand is the first thing anyone sees.", 'h', 'Onboarding starts → completes'],
-  welcome: ['Welcome pager', 'Three slides say what the app does: breathe and sounds, learn your sleep, shop with app-only perks. No auto-advance: swipe, Next or a dot. Skip and Sign in go straight to sign-in. No pillow or product image on any slide. Free and no subscription is said on every slide, because 44% of customers named subscription fatigue.', 'hp', 'Get started tap rate · slide reached'],
+  welcome: ['Welcome pager', 'Three slides say what the app does, in plain words for people with no context: guided breathing and sleep sounds, learn your sleep, shop mellow for less. The order is an A/B test (Order switch): perks first may suit the first wave, who are mellow customers. No auto-advance: swipe, Next or a dot. Skip and Sign in go straight to sign-in. No pillow or product image on any slide. Free and no subscription is said on every slide, because 44% of customers named subscription fatigue.', 'hp', 'Get started tap rate · slide reached'],
   update: ['Existing app users', 'v0 users get the update from the store. Nothing is reset. They only answer what v0 never asked, and get matched to their orders too.', 'hi', 'v0 users who reopen within 7 days'],
   signin: ['Sign in first', 'Sign-in comes before any question, so the server matches the verified email to Shopify while they answer. The reasons are a plain list, not cards, so nothing looks tappable.', 'i', 'Sign-in completion'],
   match: ['Do we know you?', 'mellow.com customers are matched automatically and hear "Welcome back" in 10 seconds. Everyone else gets one question, and "Not yet" is a full answer.', 'i', 'Owner match rate, by ladder step'],
@@ -633,6 +633,17 @@ function setCredit() {
 }
 /* Welcome pager (Terrel, 8 Dec): three slides. No auto-advance; swipe, Next or a dot. Only the art and text move. */
 D.slide = 0;
+// Mo's Loom (16 Dec): A/B the slide order, since mellow customers are the first wave. A = breathing, tracking, perks. B = perks first. D.pgOrder maps position to slide content.
+D.pgOrder = [0, 1, 2];
+$$('.pg-t').forEach((t, k) => t.dataset.c = k); $$('.pg-a').forEach((a, k) => a.dataset.c = k);
+function setPgOrder(k) {
+  D.pgOrder = k === 'b' ? [2, 0, 1] : [0, 1, 2];
+  const byC = sel => $$(sel).sort((x, y) => +x.dataset.c - +y.dataset.c);
+  const t = byC('.pg-t'), a = byC('.pg-a');
+  D.pgOrder.forEach(c => { t[c].parentNode.appendChild(t[c]); a[c].parentNode.appendChild(a[c]); });
+  $$('#pgDemo button').forEach(x => x.classList.toggle('on', x.dataset.pgo === k));
+  setSlide.done = 0; setSlide(0);
+}
 function setSlide(i) {
   i = Math.max(0, Math.min(2, i)); if (i === D.slide && setSlide.done) return; setSlide.done = 1; D.slide = i;
   $$('.pg-t').forEach((t, k) => { t.classList.toggle('on', k === i); t.classList.toggle('past', k < i); });
@@ -644,6 +655,8 @@ function setSlide(i) {
   if (state === 'welcome') { POSE.welcome(); if (window.mellowCloudFace) window.mellowCloudFace(); }
 }
 $$('.pg-dots button').forEach((b, k) => b.addEventListener('click', () => { haptic(5); setSlide(k); }));
+$('#pgDemo').addEventListener('click', e => { const b = e.target.closest('[data-pgo]'); if (!b) return; e.stopPropagation(); haptic(5); setPgOrder(b.dataset.pgo); });
+{ const o = new URLSearchParams(location.search).get('order'); if (o === 'b') setPgOrder('b'); }
 // ?slide=1 or 2 opens the pager on that slide (for reviews and the share page).
 { const sl = new URLSearchParams(location.search).get('slide'); if (sl) setSlide(+sl); }
 { let sx = null, sy = 0;
@@ -1639,7 +1652,7 @@ if (MASCOT === 'cloud' && window.MellowCloud) {
   MellowCloud.sky($('#sky'));
   // On the welcome pager the face follows the slide: breathing, waking up, then awake.
   const PGFACE = ['breathe', 'morning', 'awake'];
-  const paint = () => C.set(stage.dataset.s === 'welcome' ? PGFACE[D.slide || 0] : FOR[state] || 'awake');
+  const paint = () => C.set(stage.dataset.s === 'welcome' ? PGFACE[D.pgOrder[D.slide || 0]] : FOR[state] || 'awake');
   window.mellowCloudFace = paint;
   // Morning moods are cloud faces too: Rested, Fine, Foggy, Wired.
   const MOODFACE = { Rested: 'morning', Fine: 'awake', Foggy: 'drowsy', Wired: 'wired' };
