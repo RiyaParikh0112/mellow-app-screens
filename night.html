@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#17132E">
 <title>Mellow One Night</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="night.css?v=r91">
+<link rel="stylesheet" href="night.css?v=r92">
 </head>
 <body>
 <div id="stage" data-s="open">
@@ -35,18 +35,6 @@
     <button class="cta" id="pgGo" data-act="pgNext">Next</button>
   </section>
 
-  <section class="scr ob" data-s="update">
-    <div class="wl-mark" role="img" aria-label="mellow"><span class="wm-part wm-me"></span><span class="wm-bar wm-a"></span><span class="wm-bar wm-b"></span><span class="wm-part wm-ow"></span></div>
-    <h1>Same mellow,<br>softer look</h1>
-    <p class="sub">Your 14-night streak, check-ins and Reset Week progress are all still here.</p>
-    <ul class="newlist">
-      <li><b>Sounds that fade out</b><span>After 30, 45 or 60 minutes, with the phone locked</span></li>
-      <li><b>Breathe, then sleep</b><span>A few minutes of breathing that melts into sound</span></li>
-      <li><b>A home that knows the time</b><span>Tonight's plan before bed, the sound after</span></li>
-    </ul>
-    <button class="cta" data-act="next">Take a look</button>
-  </section>
-
   <section class="scr ob" data-s="signin">
     <div class="steps"></div>
     <h1>Sign in to save your nights</h1>
@@ -68,7 +56,9 @@
 
   <section class="scr ob" data-s="match">
     <div class="steps"></div>
-    <div class="mt-check" aria-live="polite"><span class="spin" aria-hidden="true"></span><p>Looking for your mellow orders…</p></div>
+    <div class="mt-check" aria-live="polite"><span class="spin" aria-hidden="true"></span><p id="mtChk">Looking for your mellow orders…</p><button class="link mt-on" data-act="mtSkip">Carry on</button></div>
+    <div class="mt-err" role="alert"><h1 id="mtErrH">You're offline</h1><p class="sub" id="mtErrT"></p><button class="cta" data-act="mtRetry">Try again</button><button class="link" data-act="mtSkip">Carry on for now</button></div>
+    <p class="sh-demo mt-demo" id="mtDemo">Preview: <button class="on" data-mt="found">Found</button><button data-mt="ask">No match</button><button data-mt="slow">Slow</button><button data-mt="offline">Offline</button><button data-mt="server">Server error</button></p>
     <div class="mt-found">
       <div class="mt-hero"><span class="mt-im" id="mtImg"></span><em class="mt-pill" id="mtTrial">Night 12 of 30</em></div>
       <p class="eyebrowless" id="mtKick">Signed in as maya.r@icloud.com</p>
@@ -85,8 +75,7 @@
       <p class="sub">If you have, we show care tips for what you sleep on.</p>
       <div class="opts">
         <button class="opt" data-act="buySite"><span class="opt-ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m4.5 7 7.5 6 7.5-6"/></svg></span><span class="opt-t"><b>Yes, on mellowsleep.com</b><span>With a different email</span></span></button>
-        <button class="opt" data-act="buyStore"><span class="opt-ic"><svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 4.5h13L20 9.5"/><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0v-1Z"/><path d="M5.5 13.5V20h13v-6.5"/></svg></span><span class="opt-t"><b>Yes, somewhere else</b><span>Amazon, TikTok Shop, Target or Walmart</span></span></button>
-        <button class="opt" data-act="buyNone"><span class="opt-ic"><svg viewBox="0 0 24 24"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l2.5 2.5M15 15l2.5 2.5M6.5 17.5 9 15M15 9l2.5-2.5"/></svg></span><span class="opt-t"><b>Not yet</b><span>That's fine. Everything here is free.</span></span></button>
+        <button class="opt" data-act="buyNone"><span class="opt-ic"><svg viewBox="0 0 24 24"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l2.5 2.5M15 15l2.5 2.5M6.5 17.5 9 15M15 9l2.5-2.5"/></svg></span><span class="opt-t"><b>No, or somewhere else</b><span>That's fine. Everything here is free.</span></span></button>
       </div>
     </div>
   </section>
@@ -94,22 +83,21 @@
   <section class="scr ob" data-s="order">
     <div class="steps"></div>
     <div class="or-form">
-      <h1 id="orH">Where did you buy it?</h1>
-      <p class="sub" id="orSub">Your order number shows it's yours. We only use it to find your order.</p>
-      <div class="stores" id="orStores" role="group" aria-label="Store"><button class="on">Amazon</button><button>TikTok Shop</button><button>Target</button><button>Walmart</button></div>
-      <label class="fld"><span id="orLbl">Order number</span><input id="orIn" value="113-4825590-6617043" autocomplete="off"></label>
-      <p class="fine" id="orHelp">In Amazon, go to Returns &amp; Orders and open the order. It starts with 3 digits.</p>
+      <h1 id="orH">Which email did you order with?</h1>
+      <p class="sub" id="orSub">We'll send a 6-digit code to it, so we know it's yours.</p>
+      <label class="fld"><span id="orLbl">Email</span><input id="orIn" type="email" value="maya.reyes@gmail.com" placeholder="name@example.com" autocomplete="email"></label>
+      <p class="fine" id="orHelp">Using Hide My Email with Apple? This is the step for you.</p>
       <div class="code" id="orCode" aria-label="6-digit code"><i>4</i><i>8</i><i>1</i><i>9</i><i>0</i><i>2</i></div>
       <div class="ob-err" id="orErr" role="alert" hidden><p id="orErrT"></p><div><button class="link" id="orErrA" data-act="orRetry">Try again</button><button class="link" id="orErrB" data-act="orSkip">Skip for now</button></div></div>
-      <p class="sh-demo" id="orDemo">Preview: <button class="on" data-or="ok">Found</button><button data-or="fail">Not found</button></p>
+      <p class="sh-demo" id="orDemo">Preview: <button class="on" data-or="ok">Found</button><button data-or="fail">Wrong code</button><button data-or="expired">Expired</button><button data-or="many">Too many tries</button><button data-or="offline">Offline</button><button data-or="server">Server error</button></p>
     </div>
     <div class="or-ok">
       <span class="ok-mark" aria-hidden="true"></span>
       <h1>Found it</h1>
-      <div class="prod"><span class="prod-im"></span><div><b>CloudAlign Pillow</b><span id="okMeta">Bought on Amazon · Oct 28</span><em>Your care guide is ready</em></div></div>
+      <div class="prod"><span class="prod-im"></span><div><b>CloudAlign Pillow</b><span id="okMeta">Ordered Oct 2 · mellowsleep.com</span><em>Your care guide is ready</em></div></div>
       <p class="sub">You're part of mellow now. We'll only email you if you said yes to it.</p>
     </div>
-    <button class="cta" id="orGo" data-act="findOrder">Find my order</button>
+    <button class="cta" id="orGo" data-act="findOrder">Send a code</button>
   </section>
 
   <section class="scr ob" data-s="pick">
@@ -182,11 +170,11 @@
       <p class="fine">Takes less than a minute.</p>
     </div>
     <p class="sh-demo hl-demo" id="hlDemo">Preview: <button class="on" data-hl="ios">iPhone</button><button data-hl="android">Android</button><button data-hl="get">No Health Connect</button></p>
-    <button class="link hl-not" data-act="next">Not now</button>
+    <button class="link hl-not" data-act="hlNot">Not now</button>
     <button class="cta" id="hlGo" data-act="hlGo">Connect Apple Health</button>
     <div class="sys hl-sys" id="hlSheet" aria-hidden="true">
       <div class="hl-sheet hl-ios" role="dialog" aria-label="Health Access">
-        <div class="hl-sh-top"><button data-act="hlDone">Don't Allow</button><b>Health Access</b><button data-act="hlDone" class="hl-sh-ok">Allow</button></div>
+        <div class="hl-sh-top"><button data-act="hlDone">Don't Allow</button><b>Health Access</b><button data-act="hlDone" data-ok class="hl-sh-ok">Allow</button></div>
         <div class="hl-ios-body">
           <span class="hl-appic" aria-hidden="true">mellow</span>
           <p class="hl-ios-p">"mellow" would like to access and read your Health data in the categories below.</p>
@@ -218,7 +206,7 @@
           <div class="hl-mr"><span>Access data in the background<em>Lets mellow sync your nights without opening the app</em></span><i class="msw on"></i></div>
           <p class="hl-demo-n">If Sahha reports "disabled", we move on. Later, a nudge opens Health Connect so they can turn it on.</p>
         </div>
-        <div class="hl-and-b"><button data-act="hlDone">Cancel</button><button data-act="hlDone" class="hl-and-ok">Allow</button></div>
+        <div class="hl-and-b"><button data-act="hlDone">Cancel</button><button data-act="hlDone" data-ok class="hl-and-ok">Allow</button></div>
       </div>
     </div>
   </section>
@@ -229,24 +217,18 @@
     <p class="sub">Only the first one is needed. The rest stay off unless you turn them on.</p>
     <div class="cs">
       <button class="cs-r req" data-act="csTerms" aria-pressed="false"><i class="box" aria-hidden="true"></i><div><b>I agree to the <u data-act="pol" data-pol="privacy">privacy policy</u> and <u data-act="pol" data-pol="terms">terms</u></b><span>Needed to use mellow</span></div></button>
+      <p class="ob-err cs-err" id="csErr" role="alert" hidden>Tick this box to continue. mellow can't run without it.</p>
       <button class="cs-r" data-act="cs" aria-pressed="false"><i class="sw" aria-hidden="true"></i><div><b>Help improve mellow</b><span>Anonymous use, like which sounds get played</span></div></button>
       <button class="cs-r" data-act="cs" aria-pressed="false"><i class="sw" aria-hidden="true"></i><div><b>Sleep tips and offers by email</b><span>From mellow. Unsubscribe any time.</span></div></button>
     </div>
-    <button class="cta" id="csGo" data-act="next" disabled>Continue</button>
+    <button class="cta" id="csGo" data-act="csGo" aria-disabled="true">Continue</button>
   </section>
+
+  <div class="ob-net" id="obNet" role="status"><span>You're offline. Your answers are saved on this phone.</span><button id="obNetGo">Preview: reconnect</button></div>
+  <div class="say" id="sayBar" role="status" aria-live="polite"></div>
 
   <div class="pol" id="pol" hidden><div class="pol-s" role="dialog" aria-modal="true" aria-labelledby="polH"><span class="pol-grab" aria-hidden="true"></span><h2 id="polH">Privacy policy</h2><p>The full text from mellowsleep.com opens here, in a sheet, so you stay in onboarding.</p><button class="cta pol-done" data-act="polClose">Done</button></div></div>
 
-  <section class="scr ob" data-s="credit">
-    <div class="steps"></div>
-    <div class="woven-wrap"><div class="woven" id="woven"><span class="wv-loop" aria-hidden="true"></span><span class="wv-brand">mellow</span><span class="wv-amt">$20</span><span class="wv-note" id="wvNote">store credit · thank you</span></div></div>
-    <h1 id="crH">A thank-you for sleeping on mellow</h1>
-    <p class="sub" id="crSub">$20 store credit for your next order at mellowsleep.com. It doesn't expire.</p>
-    <div class="week" id="crWeek" aria-label="Your first week"><i class="now"><b>1</b>tonight</i><i><b>2</b></i><i><b>3</b></i><i><b>4</b></i><i><b>5</b></i><i><b>6</b></i><i class="gift"><b>7</b>$20</i></div>
-    <p class="fine" id="crFine">Set by mellow's store. One per person.</p>
-    <button class="link cr-skip" data-act="next">Maybe later</button>
-    <button class="cta" id="crGo" data-act="claim">Add $20 to my account</button>
-  </section>
 
   <section class="scr" data-s="evening">
     <p class="eyebrowless" id="evDate">Thursday, November 5</p>
@@ -263,6 +245,7 @@
       <div class="fw-top"><b>Your first week</b><span>Night 3 tonight</span></div>
       <div class="fw-q"><i class="on"></i><i class="on"></i><i class="tonight"></i><i></i><i></i><i></i><i></i></div>
     </div>
+    <div class="hl-nudge ev" id="nudgeE" hidden></div>
     <button class="nf-pend" id="nfPend" data-act="notifOn"><span class="nf-ic" aria-hidden="true"></span><div><b id="nfB">Your bedtime reminder is off</b><span id="nfS">Tap to turn it on</span><em id="nfE">Turn on</em></div></button>
     <p class="after" id="evS">Everything gets slower from here.</p>
     <button class="ev-now" data-act="windNow">Wind down now</button>
@@ -271,11 +254,13 @@
   <section class="scr main" data-s="today">
     <p class="eyebrowless">Friday, November 6</p>
     <h1 id="tdH">Morning, Maya</h1>
+    <div class="ckin" id="tdCheck"></div>
+    <div class="hl-nudge" id="nudgeT" hidden></div>
     <div class="recap">
       <span class="rc-k">Last night</span>
       <p class="rc-s">You wound down at 10:02 pm and drifted off to Slow tide. It faded out at 10:47.</p>
       <div class="rc-row"><span><b>5 min</b>breathing</span><span><b>45 min</b>Slow tide</span><span><b>3:12 am</b>Back to sleep</span></div>
-      <p class="fine">From the app on your phone. A watch can add more later.</p>
+      <button class="link rc-more" data-go="summary">See last night ›</button>
     </div>
     <div class="fw" id="tdWeek">
       <div class="fw-top"><b>Your first week</b><span>Night 2 of 7</span></div>
@@ -297,6 +282,9 @@
   <section class="scr main" data-s="mymellow">
     <button class="my-name" data-act="editName"><span id="myKick">Maya</span><em>Edit name</em></button>
     <h1>Your mellow</h1>
+
+    <p class="sec-h">Your sleep</p>
+    <div class="set-g you-g"><button data-go="journal"><b>Journal</b><em id="yoJr"></em></button><button data-go="hdata"><b>Sleep data</b><em id="yoHd"></em></button></div>
 
     <p class="sec-h" id="myOwnedH">What you sleep on</p>
     <div class="owned" id="myOwned"><span class="ow-im" id="owIm"></span><div><b id="owName">CloudAlign Pillow</b><span id="owMeta">Ordered Oct 2</span></div></div>
@@ -329,7 +317,6 @@
       <div class="story"><span class="story-im" aria-hidden="true"></span><div><b>Made by a bedding company</b><span>mellow makes pillows and comforters. The app stays free either way.</span><u>See what we make</u></div></div>
     </div>
 
-    <div class="credit-row" id="myCredit" hidden><span class="cr-dot" aria-hidden="true">$</span><div><b>$20 unlocks on night 7</b><span>Night 3 of 7 · a missed night just waits</span></div></div>
 
 
     <button class="rowlink" data-go="orders">Your orders<em aria-hidden="true">›</em></button>
@@ -385,7 +372,9 @@
       <p class="set-l">Your sleep</p>
       <div class="set-g"><button>Sleep challenges<em id="stCh">2 chosen ›</em></button><button>Habits<em>›</em></button><button>Wind down<em id="stWind">10:00 pm ›</em></button><button>Wake up<em id="stWake">7:00 am ›</em></button></div>
       <p class="set-l">Reminders</p>
-      <div class="set-g"><button data-act="remSet" id="stRem" aria-pressed="true">Bedtime reminder<i class="sw" aria-hidden="true"></i></button></div>
+      <div class="set-g"><button data-act="remSet" id="stRem" aria-pressed="true">Bedtime reminder<i class="sw" aria-hidden="true"></i></button><button data-act="tog" aria-pressed="true">Morning check-in<i class="sw" aria-hidden="true"></i></button><button data-act="mcAfter">Check-in time<em id="stMc">30 min after wake-up ›</em></button></div>
+      <p class="set-l">Sleep data</p>
+      <div class="set-g"><button data-go="hdata">Apple Health<em id="stHd"></em></button></div>
       <p class="set-l">Privacy</p>
       <div class="set-g"><button data-act="tog" aria-pressed="false">Help improve mellow<i class="sw" aria-hidden="true"></i></button><button data-act="tog" aria-pressed="false">Tips and offers by email<i class="sw" aria-hidden="true"></i></button><button>Privacy policy<em>›</em></button></div>
       <p class="set-l">Orders and returns</p>
@@ -403,6 +392,20 @@
       </div>
     </div>
   </section>
+
+  <div class="sheet" id="entSheet" aria-hidden="true">
+    <div class="sheet-box en" role="dialog" aria-labelledby="enH">
+      <h2 id="enH">Add a note</h2>
+      <div class="en-mood" id="enMood"></div>
+      <div class="en-tags"><p class="mn-tl">What touched your night? <span>Pick any</span></p><div class="pills tags" id="enTags" role="group" aria-label="What touched your night"><button aria-pressed="false">Racing mind</button><button aria-pressed="false">Stress</button><button aria-pressed="false">Restless partner</button><button aria-pressed="false">Screen time</button><button aria-pressed="false">Caffeine or a drink</button><button aria-pressed="false">Room temperature</button><button aria-pressed="false">Hot flush</button><button aria-pressed="false">Woke in the night</button></div></div>
+      <label class="en-l" for="enTx">Note</label>
+      <textarea id="enTx" rows="4" maxlength="500" placeholder="Anything you want to remember about last night"></textarea>
+      <div class="en-pr" id="enPr" role="group" aria-label="Start with"><button>On my mind: </button><button>What helped: </button><button>I woke up because </button></div>
+      <p class="fine en-f">Only you can see this.</p>
+      <button class="cta nm-save" data-act="enSave">Save</button>
+      <button class="link" data-act="enClose">Cancel</button>
+    </div>
+  </div>
 
   <div class="sheet" id="nameSheet" aria-hidden="true">
       <div class="sheet-box" role="dialog" aria-labelledby="nmH">
@@ -461,19 +464,32 @@
 
   <section class="scr" data-s="lapse"><p class="lapse" id="lapseClock">11:40 pm</p></section>
 
-  <section class="scr" data-s="summary">
+  <section class="scr main" data-s="summary">
     <button class="sh-back xbk" data-go="today" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
     <p class="eyebrowless">Friday morning</p>
-    <h1 class="stmt">You fell asleep faster than your usual.</h1>
-    <dl class="stats">
-      <div><dt>Asleep</dt><dd>7<small>h</small> 12<small>m</small></dd><span>usually 7h 05m</span></div>
-      <div><dt>To fall asleep</dt><dd>14<small>m</small></dd><span>usually 22m</span></div>
-      <div><dt>Wake-ups</dt><dd>2</dd><span>usually 3</span></div>
-    </dl>
-    <div class="hyp" id="hyp"></div>
-    <h2 class="h-sub">Last night's tools</h2>
-    <ul class="tools"><li><b>Box breathing</b><span>5 min</span></li><li><b>Slow tide</b><span>45 min</span></li></ul>
-    <button class="wide" id="sumGo">See your week</button>
+    <div id="sumBody" aria-live="polite"></div>
+    <p class="sh-demo" id="sumDemo">Preview: <button data-sm="watch">Watch</button><button data-sm="phone">Phone only</button><button data-sm="learn">First nights</button><button data-sm="sync">Syncing</button><button data-sm="partial">Partial</button><button data-sm="missing">No data</button><button data-sm="before">Before night 1</button></p>
+  </section>
+
+  <section class="scr main" data-s="journal">
+    <button class="sh-back xbk" data-go="mymellow" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+    <h1>Journal</h1>
+    <div id="jrBody"></div>
+    <p class="sh-demo" id="jrDemo">Preview: <button class="on" data-jr="some">Entries</button><button data-jr="none">No entries yet</button></p>
+  </section>
+
+  <section class="scr main" data-s="hdata">
+    <button class="sh-back xbk" data-go="mymellow" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+    <h1>Sleep data</h1>
+    <div id="hdBody" aria-live="polite"></div>
+    <p class="sh-demo" id="hdDemo">Preview: <button data-hd="no">Not connected</button><button data-hd="checking">Checking</button><button data-hd="watch">Watch</button><button data-hd="phone">Phone only</button><button data-hd="empty">Nothing yet</button></p>
+  </section>
+
+  <section class="scr" data-s="mornote">
+    <p class="lk-date">Friday, November 6</p>
+    <p class="lk-time" id="mlTime">7:30</p>
+    <button class="lk-note" data-go="morning"><span class="nf-ic" aria-hidden="true"></span><div><b>How did you sleep?</b><span>One tap to check in.</span></div><time>now</time></button>
+    <p class="lk-hint">Tap to check in</p>
   </section>
 
   <section class="scr" data-s="week">
@@ -710,11 +726,11 @@
 
   <section id="morning" aria-hidden="true">
     <p class="eyebrowless">Good morning, Maya</p>
-    <h1>How do you feel?</h1>
+    <h1>How did you sleep?</h1>
     <div class="moods" id="moods"></div>
     <p class="mn-tl">What touched your night? <span>Pick any</span></p>
     <div class="pills tags" id="mnTags" role="group" aria-label="What touched your night"><button>Racing mind</button><button>Stress</button><button>Restless partner</button><button>Screen time</button><button>Caffeine or a drink</button><button>Room temperature</button><button>Hot flush</button><button>Woke in the night</button></div>
-    <div class="note" aria-hidden="true">Add a note <span>(optional)</span></div>
+    <button class="note" id="mnNote" data-act="mnNote"><span id="mnNoteT">Add a note</span><em>Optional</em></button>
     <p class="mn-hint" id="mnHint">Choose how you feel</p>
     <button class="cta mn-save" id="mnSave">Save</button>
     <button class="link" id="mnSkip">Skip to summary</button>
@@ -758,6 +774,6 @@
 </div>
 <script src="assets/pillow-data.js"></script>
 <script src="mascots/mascot.js?v=m15"></script>
-<script src="night.js?v=r91"></script>
+<script src="night.js?v=r92"></script>
 </body>
 </html>

@@ -20,10 +20,11 @@ Add `?at=<screen>` to the URL. Example: `night.html?at=cart`.
 
 | Area | Screens |
 | --- | --- |
-| Onboarding | `open` `welcome` `update` `signin` `match` `order` `pick` `habits` `about` `times` `health` `consent` |
+| Onboarding | `open` `welcome` `signin` `match` `order` `pick` `habits` `about` `times` `health` `consent` |
 | Evening and night | `evening` `winddown` `reminder` `brset` `breathe` `sleep` `lapse` |
-| Morning | `morning` `summary` `week` `bed` `today` `checkin` |
+| Morning | `mornote` `morning` `summary` `week` `bed` `today` `checkin` |
 | Always there | `sounds` |
+| Journal and sleep data | `journal` `hdata` |
 | Storefront | `shop` `search` `product` `reviews` `cart` `thanks` |
 | Orders and account | `mymellow` `settings` `orders` `odetail` `morders` `link` |
 
@@ -48,14 +49,22 @@ Every product has all the colours and sizes from mellowsleep.com, with the price
 
 ## Preview states
 
-Some screens have small buttons at the top. They show the edge cases.
+Some screens have small "Preview" buttons. They show the edge cases.
 
+- `match`: Found, No match, Slow, Offline, Server error.
+- `order`: Found, Wrong code, Expired, Too many tries, Offline, Server error.
+- `summary`: Watch, Phone only, First nights, Syncing, Partial, No data, Before night 1.
+- `journal`: Entries, No entries yet.
 - `orders`: default, Other statuses (payment pending, partly shipped, parcels, no tracking, cancelled), Empty, Hidden Apple email.
 - `odetail`: open an order from `orders`. Each status shows its own detail.
 - `cart`: default, Sold out, Price changed.
 - `thanks`: Paid, Payment confirming.
 - `health`: iPhone, Android, No Health Connect. The button opens a stand-in for the system permission sheet.
 - `link`: code `999999` = too many tries. Code `333333` = email already linked to another account.
+
+Add `&health=no`, `checking`, `watch`, `phone` or `empty` to the URL to set the Apple Health state. Example: `night.html?at=hdata&health=phone`.
+
+Add `?resume=<onboarding screen>` to see onboarding continue after the app was closed. Example: `night.html?resume=about`.
 
 ## Files
 

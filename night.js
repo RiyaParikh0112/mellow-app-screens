@@ -249,35 +249,31 @@ covers.addEventListener('pointerup', coverEnd); covers.addEventListener('pointer
 /* ---------- flow ---------- */
 let state = 'open', flowRun = 0;
 
-/* R1: four ways in. The door decides who the app already knows. */
+/* R1: two ways in. The door decides who the app already knows. */
 const DOORS = {
   dtc: { owner: true, product: 'CloudAlign Pillow', img: 'pillow', meta: 'Ordered Oct 2 · mellowsleep.com', trial: 12 },
-  market: { owner: true, product: 'CloudAlign Pillow', img: 'pillow', meta: 'Bought on Amazon · Oct 28', trial: 0 },
-  new: { owner: false },
-  v0: { owner: true, product: 'CloudCool Cooling Comforter', img: 'comforter', meta: 'Ordered Aug 14 · mellowsleep.com', trial: 0 }
+  new: { owner: false }
 };
 const DOORS0 = JSON.parse(JSON.stringify(DOORS));
 const FLOWS = {
   dtc: ['welcome', 'signin', 'match', 'pick', 'habits', 'about', 'times', 'health', 'consent'],
-  market: ['welcome', 'signin', 'match', 'order', 'pick', 'habits', 'about', 'times', 'health', 'consent'],
-  new: ['welcome', 'signin', 'match', 'order', 'pick', 'habits', 'about', 'times', 'health', 'consent'],
-  v0: ['update', 'signin', 'match', 'about', 'times', 'health', 'consent']
+  new: ['welcome', 'signin', 'match', 'order', 'pick', 'habits', 'about', 'times', 'health', 'consent']
 };
-const D = { hist: [], partner: true, door: 'dtc', owner: true, orderMode: null, claimed: false, name: 'Maya', wind: 22 * 60, wake: 7 * 60, pat: 'box', len: 5, tones: false, then: true, brDone: false, late: false, termsOk: false, remind: true, tod: 'evening' };
-const OB = new Set(['welcome', 'update', 'signin', 'match', 'order', 'pick', 'habits', 'about', 'times', 'health', 'consent', 'credit']);
+const D = { hist: [], partner: true, door: 'dtc', owner: true, orderMode: null, claimed: false, name: 'Maya', wind: 22 * 60, wake: 7 * 60, pat: 'box', len: 5, tones: false, then: true, brDone: false, late: false, termsOk: false, remind: true, mcAfter: 30, health: 'watch', hlFrom: null, hlFresh: false, hlSnooze: false, jrTag: '', tod: 'evening' };
+const OB = new Set(['welcome', 'signin', 'match', 'order', 'pick', 'habits', 'about', 'times', 'health', 'consent']);
 const SHOPS = ['shop', 'product', 'cart', 'thanks', 'orders', 'odetail', 'link', 'search', 'reviews', 'morders'];
-const NEWS = new Set([...OB, 'sounds', 'mymellow', 'settings', 'reminder', 'brset', 'checkin', 'today', ...SHOPS]);
-const MAIN = new Set(['sounds', 'mymellow', 'settings', 'checkin', 'today', ...SHOPS]);
-const THEMED = new Set(['today', 'sounds', 'mymellow', 'settings', 'checkin', ...SHOPS]);
+const NEWS = new Set([...OB, 'sounds', 'mymellow', 'settings', 'reminder', 'brset', 'checkin', 'today', 'summary', 'journal', 'hdata', 'mornote', ...SHOPS]);
+const MAIN = new Set(['summary', 'journal', 'hdata', 'sounds', 'mymellow', 'settings', 'checkin', 'today', ...SHOPS]);
+const THEMED = new Set(['summary', 'journal', 'hdata', 'today', 'sounds', 'mymellow', 'settings', 'checkin', ...SHOPS]);
 const NIGHTISH = new Set(['winddown', 'brset', 'breathe', 'sleep', 'lapse', 'reminder']);
-const startState = () => D.door === 'v0' ? 'update' : 'welcome';
+const startState = () => 'welcome';
 const firstScr = () => $(`.scr[data-s=${startState()}]`);
 const flow = () => FLOWS[D.door];
 function nextOf(cur) {
   const f = flow(); let i = f.indexOf(cur);
   if (i < 0 && cur === 'order') i = f.indexOf('match');
   i++;
-  // The order step only appears when the person says they bought somewhere we can't match by email.
+  // The email-code step only appears when the person says they ordered with a different email.
   while (f[i] === 'order' && !D.orderMode) i++;
   return f[i] || homeFor();
 }
@@ -305,12 +301,15 @@ const todSky = (r = .8) => { const [n, d] = TOD_SKY[D.tod]; S.night.target(n, r)
 // Home opens on what fits the hour.
 const homeFor = () => ({ morning: 'today', day: 'today', evening: 'evening', night: 'winddown' })[D.tod];
 const todClock = () => ({ morning: '7:50', day: '1:24', evening: fmtShort(D.wind - 40), night: fmtShort(D.wind + 20) })[D.tod];
+// Continue looks off until the terms are ticked, but a tap says why instead of doing nothing.
+function csOk(on) { $('#csGo').setAttribute('aria-disabled', !on); $('#csErr').hidden = true; }
 function setDoor(door) {
+  if (!DOORS0[door]) door = 'dtc';
   DOORS[door] = { ...DOORS0[door] };
   D.door = door; Object.assign(D, { hist: [], owner: DOORS[door].owner, orderMode: null, claimed: false, brDone: false, late: false, termsOk: false, remind: true }); syncRemind(); if (D.tod) setTod(D.tod);
   if (D.owner) stage.dataset.owner = ''; else delete stage.dataset.owner;
   delete stage.dataset.claimed; delete stage.dataset.safeSeen;
-  $$('.cs-r').forEach(b => b.setAttribute('aria-pressed', 'false')); $('#csGo').disabled = true;
+  $$('.cs-r').forEach(b => b.setAttribute('aria-pressed', 'false')); csOk(false);
   fillOwner();
 }
 function fillOwner() {
@@ -339,7 +338,7 @@ const POSE = {
     pose(195, y, s, 1, .45); setTimeout(() => window.mellowCloudFace && window.mellowCloudFace(), 0);
   },
   pick: hide,
-  evening: () => pose(195, 538, .44, 1, .42),
+  evening: () => 'nudgeE' in stage.dataset ? pose(195, 566, .34, 1, .42) : pose(195, 538, .44, 1, .42),
   winddown: () => pose(195, 330, .82, 1, .6),
   breathe: () => pose(195, 320, .84, 1, .05),
   sleep: () => pose(195, 250, .5, 0, 0),
@@ -351,17 +350,15 @@ function pose(x, y, s, a, inf) { S.px.target(x); S.py.target(y); S.ps.target(s);
 const NOTES = {
   open: ['Opening', "The logo's two bars step forward, become the pause control, then part like curtains. The brand is the first thing anyone sees.", 'h', 'Onboarding starts → completes'],
   welcome: ['Welcome pager', 'Three slides say what the app does, in plain words for people with no context: guided breathing and sleep sounds, learn your sleep, shop mellow for less. The order is an A/B test (Order switch): perks first may suit the first wave, who are mellow customers. No auto-advance: swipe, Next or a dot. Skip and Sign in go straight to sign-in. No pillow or product image on any slide. Free and no subscription is said on every slide, because 44% of customers named subscription fatigue.', 'hp', 'Get started tap rate · slide reached'],
-  update: ['Existing app users', 'v0 users get the update from the store. Nothing is reset. They only answer what v0 never asked, and get matched to their orders too.', 'hi', 'v0 users who reopen within 7 days'],
   signin: ['Sign in first', 'Sign-in comes before any question, so the server matches the verified email to Shopify while they answer. The reasons are a plain list, not cards, so nothing looks tappable.', 'i', 'Sign-in completion'],
-  match: ['Do we know you?', 'mellow.com customers are matched automatically and hear "Welcome back" in 10 seconds. Everyone else gets one question, and "Not yet" is a full answer.', 'i', 'Owner match rate, by ladder step'],
-  order: ['Prove it once', 'Marketplace buyers are invisible to mellow today. An order number turns an Amazon buyer into a customer mellow can reach. A different email gets a code instead.', 'ip', 'Marketplace buyers linked'],
+  match: ['Do we know you?', 'mellow.com customers are matched automatically and hear "Welcome back" in 10 seconds. Everyone else gets one question, and "No, or somewhere else" is a full answer. After 3 seconds they can carry on, after 10 the question shows, and the match finishes in the background. Offline and server errors never block onboarding (MEL-124).', 'i', 'Owner match rate, by ladder step'],
+  order: ['A different email', 'For orders made with another email, Hide My Email included. A six-digit code proves it. Marketplace order numbers were removed from v1 (MEL-123). States to preview: found, wrong code, offline, server error.', 'i', 'Second emails linked'],
   pick: ['Sleep challenges', 'A list: tick a row and an optional "How often?" opens under it. Skipping is fine. Neck ache and getting too hot quietly decide which product we suggest later.', 'hp', 'Challenges chosen per person'],
   habits: ['Habits', 'Caffeine, a sleep supplement and who else sleeps in your bed. All optional. A partner in the bed decides whether the other side of the bed is a real opportunity.', 'hp', 'Shared-bed share of users'],
-  about: ['A bit about you', 'The name comes filled in from sign-in. Age range and gender are one tap each, and gender has Prefer not to say. They let sleep.ai insights fit the person and give us personas, such as women 45 to 54.', 'i', 'Profile completion'],
+  about: ['A bit about you', 'The name comes filled in from sign-in. Age range and gender are one tap each, and gender has Prefer not to say. They let Sahha insights fit the person and give us personas, such as women 45 to 54.', 'i', 'Profile completion'],
   times: ['Bedtime and reminder', 'One screen: it explains wind-down, then wind-down and wake-up with big + and - buttons, and the reminder switch. The phone\'s own pop-up comes after a plain line that says to tap Allow. If they say no, home shows a gentle "reminder is off" card.', 'h', 'Reminder opt-in'],
   health: ['Health access', 'Health data comes through the Sahha SDK. The button calls enableSensors() with sleep, steps, heart_rate, respiratory_rate and HRV (heart_rate_variability_sdnn on iOS, heart_rate_variability_rmssd on Android). Pass the full set every time: on Android a new call replaces the old set. Never call it on its own. iOS never reports a denied read, so every answer, and Not now, moves on; the night and morning nudges and the You tab ask again. Heart rate, HRV and breathing rate need a watch; a phone alone gives sleep and steps. Android: Health Connect is built in from Android 14; Android 9 to 13 sees Get Health Connect first (Sahha status unavailable). Sleep needs Android 10, so Android 9 skips this step. Background reading is a manifest permission. If the status is disabled, the nudge opens Health Connect with openAppSettings().', 'h', 'Sensor status enabled, by platform'],
-  consent: ['Consent', 'Only the terms are required. Usage data and marketing email are separate and off until turned on. Trust comes before email.', 'i', 'Email opt-in rate'],
-  credit: ['Removed', 'The $20 store credit step was removed from onboarding on 13 Dec 2026 (no store credit in v1).', 'h', '-'],
+  consent: ['Consent', 'Only the terms are required. Continue without them says what is missing, next to the terms row. Usage data and marketing email are separate and off until turned on. Trust comes before email.', 'i', 'Email opt-in rate'],
   evening: ['Tonight, before bed', 'One sentence, one arc from now to wake-up, tonight\'s two steps, and the first week filling in. The cloud rests on the bed. Pull up the blanket, or tap it, and the room darkens into wind-down while the soundscape starts.', 'hp', 'Nights per week · day-7 retention'],
   winddown: ['Wind-down', 'Everything runs 1.6× slower and nothing may get brighter. No product content from here until morning.', 'h', 'Wind-down started from reminder'],
   brset: ['Breathing setup', 'Box or longer out-breath, 2, 5 or 10 minutes, optional tones. The safety note shows once.', 'h', 'Sessions started'],
@@ -374,8 +371,11 @@ const NOTES = {
   today: ['Tonight, in the morning', "The R1 home changes through the day. In the morning it says what happened last night in one sentence, from the app's own data, then what tonight looks like. Oura's 87% daily habit comes from a reason to open every morning. New users see their first week fill in, like collecting in Pokémon Sleep, with no streak to lose.", 'hp', 'Morning opens per week · day-7 retention'],
   checkin: ['Trial check-in, night 14', '"I love it" asks for a review and offers the other side. "Not for me" offers a swap before a return. Each answer keeps revenue that would otherwise walk.', 'p', 'Returns during trial · reviews'],
   settings: ['Settings and deletion', 'Every onboarding answer can be changed. Deletion says plainly what goes and what stays.', 'i', 'Deletions (keep low)'],
-  morning: ['Morning (R3)', 'One tap for how you feel, then Save to see the night. The sheet stays until you tap.', 'h', 'Check-ins answered'],
-  summary: ['Summary (R3)', "One plain sentence, three facts, last night's tools. No score.", 'h', 'Morning opens'],
+  morning: ['Morning check-in (R3)', 'Mood in one tap, then tags and a note if they want. Save shows the night; Skip to summary is always there. Open until that evening\'s wind-down, then the mood is fixed and only tags and the note can change.', 'h', 'Check-ins answered'],
+  mornote: ['Morning prompt', 'A local notification, 30 minutes after wake-up by default. Settings changes it from 15 to 60 minutes. Nothing is sent between the wind-down reminder and this.', 'h', 'Prompt → check-in rate'],
+  journal: ['Journal (R3)', 'Every check-in, newest first, filtered by one tag at a time. Tap an entry to edit its tags and note. The mood stays as it was that morning. A missed morning is not shown as a gap or a fail.', 'h', 'Check-ins per week · entries reopened'],
+  hdata: ['Sleep data (MEL-125)', 'The permanent home for Apple Health and Health Connect. States: not connected, checking, watch, phone only, nothing yet. iOS never says a read was denied, so "nothing yet" explains where to look instead of blaming the person. Nudges after Not now: never the same night, then one in the morning or before bed, at most once a week and three times in total. This row stays forever.', 'h', 'Connected within 7 days'],
+  summary: ['Summary (R3)', 'One plain sentence, three facts, their check-in, last night\'s tools, then one thing for tonight that matches the tag they picked. Use tonight changes the Tonight plan. Templates only, no generated text, no score. Phone only never shows wake-ups or stages.', 'h', 'Morning opens · suggestions used'],
   week: ['Trends (R4)', 'Last night drifts in as a square. A bigger square means more sleep. A missing night stays faint, never red.', 'h', 'Weekly opens'],
   bed: ['Shop (R2)', 'The full Shop: the bed dips under each thing you own.', 'p', 'App revenue'],
   shop: ['Shop home (MEL-43/44)', 'The fifth tab, behind the Shop flag. The hero and collections come from a Shopify metaobject, so a change in the admin shows without an app release. Product cards follow the website: photo, badge, rating, name, price and compare-at. Real photos only, no mascot.', 'p', 'Shop visits → product views'],
@@ -398,9 +398,11 @@ function markLoop(on) {
 }
 function fillSteps(next) {
   // v4: the order-number and code screens count as step 2 for every door, so the total never changes.
-  const f = flow().filter(x => x !== 'welcome' && x !== 'update' && x !== 'order');
+  const f = flow().filter(x => x !== 'welcome' && x !== 'order');
   const i = f.indexOf(next === 'order' ? 'match' : next);
   const el = $(`.scr[data-s=${next}] .steps`); if (!el || i < 0) return;
+  // Opened later from a nudge or You, the health screen is one page, not step 7 of 8.
+  if (next === 'health' && D.hlFrom) { el.innerHTML = '<button class="ob-back" data-act="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>'; return; }
   el.innerHTML = `<button class="ob-back" data-act="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button><span class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="${f.length}" aria-valuenow="${i + 1}" aria-label="Step ${i + 1} of ${f.length}">${f.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</span><em>${i + 1} of ${f.length}</em>`;
 }
 let goingBack = false;
@@ -421,7 +423,7 @@ async function go(next) {
   if (next === 'evening') setTod('evening');
   if (next === 'winddown' || NIGHTISH.has(next)) setTod('night');
   if (next === 'morning') setTod('morning');
-  if (next === 'today' && !['morning', 'day'].includes(D.tod)) setTod('morning');
+  if (['today', 'summary', 'mornote'].includes(next) && !['morning', 'day'].includes(D.tod)) setTod('morning');
   syncChrome(next);
   send({ state: next, note: NOTES[next], door: D.door });
   (POSE[next] || hide)();
@@ -431,18 +433,24 @@ async function go(next) {
   clearTimeout(holdT);
   $('#sysAlert').classList.remove('on'); $('#hlSheet').classList.remove('on'); $('#nameSheet').classList.remove('on'); $('#delSheet').classList.remove('on'); $('#prodSheet').classList.remove('on');
   if (next === 'checkin') { const sc = $('.scr[data-s=checkin]'); sc.classList.remove('answered'); $$('#ciOpts button').forEach(x => x.classList.remove('on')); $$('.ci-res').forEach(r => r.classList.remove('on')); }
-  markLoop(next === 'welcome' || next === 'update');
+  markLoop(next === 'welcome');
 
   if (next === 'open') { S.night.snap(0); S.cover.snap(H + 40); S.morn.snap(-1.2); playOpen(); }
   if (OB.has(next)) { S.night.target(0, .6); S.cover.target(H + 40); fillSteps(next); }
   if (THEMED.has(next)) { todSky(); S.cover.target(H + 40); }
   if (next === 'match') runMatch(run);
-  if (next === 'order') { if (!D.orderMode) { D.orderMode = 'store'; fillSteps('order'); } setOrderMode(); }
+  if (next === 'order') { D.orderMode = 'email'; setOrderMode(); }
   if (next === 'times') syncRemind();
   if (next === 'health') setHealth(D.hl || 'ios');
-  if (next === 'credit') setCredit();
   if (next === 'evening') syncNotifCard();
-  if (next === 'mymellow') fillYou();
+  if (next === 'mymellow' || next === 'settings') { fillYou(); fillSleepRows(); }
+  $('#entSheet').classList.remove('on');
+  if (next === 'journal') { D.jrTag = ''; drawJournal(); $('.scr[data-s=journal]').scrollTop = 0; }
+  if (next === 'hdata') drawHealth();
+  if (next === 'today') drawToday();
+  if (next === 'morning') { drawCheckin(); D.hlFresh = false; }
+  if (next === 'mornote') { S.night.target(0, .8); S.dawn.target(1, .8); S.cover.target(H + 40); $('#mlTime').textContent = fmtShort(D.wake + D.mcAfter); }
+  if (next === 'evening' || next === 'today') drawNudges();
   if (next === 'sleep' && !['sleep', 'lapse'].includes(prev)) { D.playFrom = prev === 'breathe' || prev === 'brset' || prev === 'evening' ? 'winddown' : prev === 'sounds' ? 'sounds' : 'winddown'; }
   if (SHOPS.includes(next)) shopEnter(next, prev);
   if (next === 'today') { $('#tdH').textContent = D.tod === 'day' ? `Good afternoon, ${D.name}` : `Morning, ${D.name}`; $('#tdWind').textContent = `Wind down at ${fmt(D.wind)}`; $('#tdWeek').style.display = ''; $('#tdOwn').style.display = D.owner ? '' : 'none'; }
@@ -454,7 +462,7 @@ async function go(next) {
       // The cloud settles onto the bed, then the blanket rises to meet it.
       // Same end pose as POSE.evening, so the cloud never covers the card above it.
       S.px.snap(195); S.py.snap(506); S.ps.snap(.4); S.pa.snap(0);
-      S.pa.target(1, .45); S.py.target(538, .62, .86); S.ps.target(.44, .7);
+      S.pa.target(1, .45); const n = 'nudgeE' in stage.dataset; S.py.target(n ? 566 : 538, .62, .86); S.ps.target(n ? .34 : .44, .7);
     }
     setTimeout(() => { if (state === 'evening') { S.cover.target(COVER_LOW, .75); haptic(6); } }, OB.has(prev) ? 300 : 0);
     setEvening(false);
@@ -468,9 +476,9 @@ async function go(next) {
   if (next === 'breathe') { S.night.target(.95, 1.8); S.cover.target(H + 60, 1.1); startBreath(run); }
   if (next === 'sleep') { report('pose.settle', S.pa); S.pa.target(0, .42); S.inflate.target(0, .5); S.night.target(1, 1.4); S.cover.target(H + 60, 1); setGain(A.tide?.g, .3, 2); startSleep(); setGain(A.air?.g, 0, .8); }
   if (next === 'lapse') lapse(run);
-  if (next !== 'morning' && next !== 'summary' && S.morn.to > -1) { S.morn.target(-1.2, .55); $('#morning').setAttribute('aria-hidden', 'true'); }
+  if (next !== 'morning' && next !== 'summary' && S.morn.to > -1) { S.morn.target(-1.2, .4); $('#morning').setAttribute('aria-hidden', 'true'); }
   if (next === 'morning') { S.morn.target(0, .4); S.dim.target(0, .8); $('#morning').setAttribute('aria-hidden', 'false'); setGain(A.tide?.g, 0, 1.2); }
-  if (next === 'summary') { buildHyp(); S.morn.target(-1.2, .7, .95); $('#morning').setAttribute('aria-hidden', 'true'); }
+  if (next === 'summary') { drawSummary(); $('.scr[data-s=summary]').scrollTop = 0; S.morn.target(-1.2, .4, 1); $('#morning').setAttribute('aria-hidden', 'true'); }
   if (next === 'week') { S.dawn.target(0, .9); S.night.target(.82, .9); $('.scr[data-s=week]').classList.remove('show-season'); playWeek(run); }
   if (next === 'bed') {
     S.night.target(0, .8); playBed(run);
@@ -479,16 +487,16 @@ async function go(next) {
     $('#whyPeb').textContent = PT[NECK].level ? 'For the neck and shoulder ache you mentioned' : 'Soft support, wherever you relax';
   }
 }
-const TABS = { evening: 'evening', winddown: 'evening', today: 'evening', sounds: 'sounds', mymellow: 'mymellow', settings: 'mymellow', checkin: 'mymellow', summary: '', week: '', bed: '', shop: 'shop', product: 'shop', cart: 'shop', thanks: 'shop', orders: 'mymellow', odetail: 'mymellow', link: 'mymellow', search: 'shop', reviews: 'shop', morders: 'mymellow' };
+const TABS = { evening: 'evening', winddown: 'evening', today: 'evening', sounds: 'sounds', mymellow: 'mymellow', settings: 'mymellow', checkin: 'mymellow', journal: 'mymellow', hdata: 'mymellow', summary: 'evening', week: '', bed: '', shop: 'shop', product: 'shop', cart: 'shop', thanks: 'shop', orders: 'mymellow', odetail: 'mymellow', link: 'mymellow', search: 'shop', reviews: 'shop', morders: 'mymellow' };
 function syncChrome(next) {
   // No product content from wind-down until morning: the Shop tab hides at night.
   const shopTab = $('#tabs [data-t=shop]'); if (shopTab) shopTab.style.display = D.late || ['winddown', 'brset'].includes(next) ? 'none' : '';
   if (next in TABS) stage.dataset.tabs = ''; else delete stage.dataset.tabs;
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === TABS[next]));
   const late = fmtShort(D.wind);
-  const tc = todClock(), times = { today: tc, evening: fmtShort(D.wind - 12), winddown: late, brset: late, breathe: late, sleep: late, reminder: '', lapse: '', morning: '7:30', summary: '7:31', week: '7:32', bed: '7:33', sounds: tc, mymellow: tc, settings: tc, checkin: tc, ...Object.fromEntries(SHOPS.map(k => [k, tc])) };
+  const tc = todClock(), times = { today: tc, evening: fmtShort(D.wind - 12), winddown: late, brset: late, breathe: late, sleep: late, reminder: '', lapse: '', morning: '7:30', summary: '7:31', week: '7:32', bed: '7:33', sounds: tc, mymellow: tc, settings: tc, checkin: tc, journal: tc, hdata: tc, mornote: '', ...Object.fromEntries(SHOPS.map(k => [k, tc])) };
   $('#stTime').textContent = times[next] ?? '9:41';
-  $('#status').style.opacity = next === 'reminder' ? 0 : '';
+  $('#status').style.opacity = next === 'reminder' || next === 'mornote' ? 0 : '';
 }
 $$('#tabs button').forEach(b => b.addEventListener('click', () => {
   if (b.disabled) return; haptic(5);
@@ -526,63 +534,61 @@ function drawArc() {
 $('#planBtn').addEventListener('click', () => { audioIfOn(); haptic(10); go(D.brDone ? 'breathe' : 'brset'); });
 
 /* ---------- R1 screens ---------- */
+// The check never blocks: slow, offline and server error all offer a way on, and the match finishes in the background.
+const MT_ERR = {
+  offline: ['You\'re offline', 'Connect to the internet to look for your orders. Or carry on, and we\'ll look when you\'re back.'],
+  server: ['We couldn\'t check your orders', 'Something went wrong on our side. Try again, or carry on and we\'ll keep looking.']
+};
 async function runMatch(run) {
-  const sc = $('.scr[data-s=match]'); sc.classList.remove('found', 'ask'); sc.classList.add('checking');
-  $('#mtKick').textContent = D.door === 'v0' ? 'Your account is safe' : 'Signed in as maya.r@icloud.com';
+  const sc = $('.scr[data-s=match]'), k = D.mt || 'auto'; sc.classList.remove('found', 'ask', 'err', 'slow'); sc.classList.add('checking');
+  $('#mtChk').textContent = 'Looking for your mellow orders…';
+  $('#mtKick').textContent = 'Signed in as maya.r@icloud.com';
   await wait(reduced ? 200 : 1300); if (run !== flowRun) return;
+  if (k === 'slow') {
+    await wait(reduced ? 200 : 1700); if (run !== flowRun) return;
+    $('#mtChk').textContent = 'Still looking. You can carry on, and we\'ll finish this in the background.'; sc.classList.add('slow');
+    await wait(7000); if (run !== flowRun) return;
+    sc.classList.remove('checking', 'slow'); sc.classList.add('ask'); return;
+  }
   sc.classList.remove('checking');
+  if (MT_ERR[k]) { $('#mtErrH').textContent = MT_ERR[k][0]; $('#mtErrT').textContent = MT_ERR[k][1]; sc.classList.add('err'); haptic(20); return; }
   // Only a mellow.com order under the same verified email matches on its own.
-  if (D.door === 'dtc' || D.door === 'v0' || (D.orderMode && D.matched)) {
-    $('#mtH').textContent = D.door === 'v0' ? `Welcome back, ${D.name}` : `Welcome back, ${D.name}`;
-    $('#mtSub').textContent = D.door === 'v0' ? 'Your history moved over, and we found your mellow order too.' : 'We found your order, so your care guide is ready.';
+  if (D.door === 'dtc' || (D.orderMode && D.matched)) {
+    $('#mtH').textContent = `Welcome back, ${D.name}`;
+    $('#mtSub').textContent = 'We found your order, so your care guide is ready.';
     sc.classList.add('found'); haptic(12);
   } else sc.classList.add('ask');
 }
+$('#mtDemo').addEventListener('click', e => {
+  const b = e.target.closest('[data-mt]'); if (!b) return; e.stopPropagation(); haptic(5);
+  const k = b.dataset.mt; $$('#mtDemo button').forEach(x => x.classList.toggle('on', x === b));
+  if (k === 'found' || k === 'ask') { D.mt = 'auto'; setDoor(k === 'found' ? 'dtc' : 'new'); } else D.mt = k;
+  go('match');
+});
+// Answers are kept on the phone from the first tap, so a lost network or a closed app never loses a step.
+function setOffline(on) { D.offline = on; stage.toggleAttribute('data-offline', on); }
+$('#obNetGo').addEventListener('click', () => { haptic(6); setOffline(false); D.mt = 'auto'; say('Back online. Your answers are saved.'); });
+let sayT = 0;
+function say(t) { const el = $('#sayBar'); el.textContent = t; el.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('on'), 3200); }
 function setOrderMode() {
-  const sc = $('.scr[data-s=order]'); sc.classList.remove('ok', 'sent');
-  sc.classList.toggle('email', D.orderMode === 'email');
-  $('#orGo').textContent = D.orderMode === 'email' ? 'Send a code' : 'Find my order';
-  if (D.orderMode === 'email') {
-    $('#orH').textContent = 'Which email did you order with?';
-    $('#orSub').textContent = "We'll send a 6-digit code to it, so we know it's yours.";
-    $('#orLbl').textContent = 'Email'; $('#orIn').placeholder = 'name@example.com'; $('#orIn').value = 'maya.reyes@gmail.com';
-    $('#orHelp').textContent = 'Using Hide My Email with Apple? This is the step for you.'; orCheck();
-  } else {
-    $('#orH').textContent = 'Where did you buy it?';
-    $('#orSub').textContent = 'Your order number shows it\'s yours. We only use it to find your order.';
-    $('#orLbl').textContent = 'Order number'; setStore($('#orStores button.on')?.textContent || 'Amazon');
-  }
+  const sc = $('.scr[data-s=order]'); sc.classList.remove('ok', 'sent'); sc.classList.add('email'); orErr(null);
+  $('#orGo').textContent = 'Send a code'; orCheck();
 }
-const STORE_HELP = {
-  Amazon: ['113-4825590-6617043', 'In Amazon, go to Returns & Orders and open the order. It starts with 3 digits.'],
-  'TikTok Shop': ['576849302116573821', 'In TikTok, go to Profile, then Orders. It is 18 digits.'],
-  Target: ['912004583217', 'In the Target app, go to Orders. It is 12 digits.'],
-  Walmart: ['2000118-46592837', 'In Walmart, go to Purchase history and open the order.']
-};
-function setStore(name) {
-  $$('#orStores button').forEach(b => b.classList.toggle('on', b.textContent === name));
-  const [ex, help] = STORE_HELP[name]; $('#orIn').value = ex; $('#orHelp').textContent = help;
-  $('#okMeta').textContent = `Bought on ${name} · Oct 28`; orCheck();
-}
-// v4 step 2: "Find my order" stays off until the number has the right format for that store.
-const OR_FMT = { Amazon: /^\d{3}-\d{7}-\d{7}$/, 'TikTok Shop': /^\d{18}$/, Target: /^\d{12}$/, Walmart: /^(\d{7}-\d{8}|\d{13,15})$/ };
 function orCheck() {
-  const v = $('#orIn').value.trim(), sc = $('.scr[data-s=order]');
-  if (sc.classList.contains('sent') || sc.classList.contains('ok')) { $('#orGo').disabled = false; return; }
-  const re = D.orderMode === 'email' ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/ : OR_FMT[$('#orStores button.on')?.textContent || 'Amazon'];
-  $('#orGo').disabled = !re.test(v);
+  const sc = $('.scr[data-s=order]');
+  $('#orGo').disabled = !(sc.classList.contains('sent') || sc.classList.contains('ok') || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('#orIn').value.trim()));
 }
 $('#orIn').addEventListener('input', orCheck);
-$$('#orStores button').forEach(b => b.addEventListener('click', () => { haptic(5); setStore(b.textContent); }));
-// v4 error copy for the order step. Order numbers get Try again / Skip for now; codes get Resend code.
 const OR_ERR = {
-  order: ['We couldn\'t find that order. Check the number, or skip for now and add it later in Settings.', 'Try again', 'Skip for now'],
-  code: ['That code doesn\'t match. Check the latest email from mellow.', 'Resend code', null]
+  fail: ['That code doesn\'t match. Check the latest email from mellow.', 'Resend code', 'Skip for now'],
+  expired: ['That code has expired. We\'ll send a new one.', 'Send new code', 'Skip for now'],
+  many: ['Too many tries. Try again in 15 minutes.', 'Try again', 'Skip for now'],
+  offline: ['You\'re offline. Connect to the internet, then try again.', 'Try again', 'Skip for now'],
+  server: ['We couldn\'t check that just now. Try again, or add this email later in Settings.', 'Try again', 'Skip for now']
 };
 function orErr(k) {
   const el = $('#orErr'); el.hidden = !k; if (!k) return;
-  const [t, a, b] = OR_ERR[k]; $('#orErrT').textContent = t; $('#orErrA').textContent = a;
-  $('#orErrB').hidden = !b; if (b) $('#orErrB').textContent = b;
+  const [t, a, b] = OR_ERR[k]; $('#orErrT').textContent = t; $('#orErrA').textContent = a; $('#orErrB').textContent = b;
 }
 // v4 sign-in states: loading on the tapped button, failed, cancelled (no message), offline.
 const SI_ERR = {
@@ -600,16 +606,17 @@ async function signIn(b) {
   go(nextOf('signin'));
 }
 async function findOrder() {
-  const sc = $('.scr[data-s=order]'), btn = $('#orGo');
+  const sc = $('.scr[data-s=order]'), btn = $('#orGo'), was = btn.textContent, sent = sc.classList.contains('sent');
   if (sc.classList.contains('ok')) return go(nextOf('order'));
-  if (D.orderMode === 'email' && !sc.classList.contains('sent')) { sc.classList.add('sent'); btn.textContent = 'Confirm'; haptic(8); return; }
-  btn.textContent = 'Checking…'; const run = flowRun; orErr(null);
+  const bad = D.orState && D.orState !== 'ok' ? D.orState : null;
+  // A wrong code can only happen once a code was sent. The network can fail at either step.
+  if (!sent && bad !== 'offline' && bad !== 'server') { sc.classList.add('sent'); btn.textContent = 'Confirm'; haptic(8); return; }
+  btn.textContent = sent ? 'Checking…' : 'Sending…'; const run = flowRun; orErr(null);
   await wait(reduced ? 150 : 1100); if (run !== flowRun) return;
-  if (D.orFail) { btn.textContent = D.orderMode === 'email' ? 'Confirm' : 'Find my order'; haptic(20); return orErr(D.orderMode === 'email' ? 'code' : 'order'); }
+  if (bad) { btn.textContent = was; haptic(20); return orErr(bad); }
   D.owner = true; stage.dataset.owner = '';
-  const d = DOORS.dtc; DOORS[D.door] = { ...DOORS[D.door], owner: true, product: d.product, img: 'pillow', meta: D.orderMode === 'email' ? 'Ordered Oct 2 · mellowsleep.com' : $('#okMeta').textContent, trial: D.orderMode === 'email' ? 12 : 0 };
+  const d = DOORS.dtc; DOORS[D.door] = { ...DOORS[D.door], owner: true, product: d.product, img: 'pillow', meta: 'Ordered Oct 2 · mellowsleep.com', trial: 12 };
   fillOwner();
-  $('#okMeta').textContent = DOORS[D.door].meta;
   sc.classList.add('ok'); btn.textContent = 'Continue'; haptic(14);
 }
 // v4: notifications denied → no block; Tonight shows a "notifications are off" card in the first-week slot.
@@ -619,17 +626,6 @@ function syncNotifCard() {
   $('#nfB').textContent = den ? 'Notifications are off for mellow' : 'Your bedtime reminder is off';
   $('#nfS').textContent = den ? 'Turn them on in Settings › mellow.' : 'Tap to turn it on';
   $('#nfE').textContent = den ? 'Open Settings' : 'Turn on';
-}
-function setCredit() {
-  // Everyone earns the $20 the same way: 7 nights with mellow. A missed night just waits.
-  const sc = $('.scr[data-s=credit]'); sc.classList.remove('claimed'); sc.classList.add('pending');
-  // Copy is exactly Terrel's v4 doc, step 8. "Maybe later" stays; the credit can be claimed later from Your mellow.
-  $('#crH').textContent = 'A thank-you for sleeping on mellow';
-  $('#crSub').textContent = "$20 store credit for your next order at mellowsleep.com. It doesn't expire.";
-  $('#wvNote').textContent = 'store credit';
-  $('#crFine').textContent = "Set by mellow's store. One per person.";
-  $('#crGo').textContent = 'Add $20 to my account';
-  $('.cr-skip').style.display = '';
 }
 /* Welcome pager (Terrel, 8 Dec): three slides. No auto-advance; swipe, Next or a dot. Only the art and text move. */
 D.slide = 0;
@@ -915,7 +911,7 @@ function setHealth(k) {
   $$('#hlDemo button').forEach(b => b.classList.toggle('on', b.dataset.hl === k));
 }
 $('#siDemo').addEventListener('click', e => { const b = e.target.closest('[data-si]'); if (!b) return; e.stopPropagation(); haptic(5); D.si = b.dataset.si; $('#siErr').hidden = true; $$('#siDemo button').forEach(x => x.classList.toggle('on', x === b)); });
-$('#orDemo').addEventListener('click', e => { const b = e.target.closest('[data-or]'); if (!b) return; e.stopPropagation(); haptic(5); D.orFail = b.dataset.or === 'fail'; orErr(null); $$('#orDemo button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#orDemo').addEventListener('click', e => { const b = e.target.closest('[data-or]'); if (!b) return; e.stopPropagation(); haptic(5); D.orState = b.dataset.or; orErr(null); $$('#orDemo button').forEach(x => x.classList.toggle('on', x === b)); });
 $('#hlDemo').addEventListener('click', e => { const b = e.target.closest('[data-hl]'); if (b) { haptic(5); setHealth(b.dataset.hl); } });
 $('#ctDemo').addEventListener('click', e => { const b = e.target.closest('[data-ct]'); if (b) { haptic(5); ctState(b.dataset.ct); } });
 let lastRemoved = null, toastT = null;
@@ -1213,6 +1209,7 @@ stage.addEventListener('click', e => {
   if (act === 'pgNext') return D.slide < 2 ? setSlide(D.slide + 1) : go(nextOf(state));
   if (act === 'pgSkip' || act === 'pgSignin') return go(nextOf(state));
   if (act === 'windNow') { S.night.snap(Math.max(S.night.x, .3)); return go('winddown'); }
+  if (act === 'back' && state === 'health' && D.hlFrom) { const f = D.hlFrom; D.hlFrom = null; return go(f); }
   if (act === 'back') { const p = D.hist.pop(); if (p) { goingBack = true; return go(p); } return; }
   if (act === 'sso') return signIn(a);
   if (act === 'siRetry') { $('#siErr').hidden = true; return; }
@@ -1222,22 +1219,36 @@ stage.addEventListener('click', e => {
   if (act === 'polClose') { $('#pol').hidden = true; return; }
   if (act === 'otherEmail') { D.orderMode = 'email'; return go('order'); }
   if (act === 'buySite') { D.orderMode = 'email'; return go('order'); }
-  if (act === 'buyStore') { D.orderMode = 'store'; return go('order'); }
+  if (act === 'mtRetry') { D.mt = 'auto'; $$('#mtDemo button').forEach(x => x.classList.toggle('on', x.dataset.mt === (D.door === 'dtc' ? 'found' : 'ask'))); return go('match'); }
+  if (act === 'mtSkip') { if (D.mt === 'offline') setOffline(true); else say('We\'ll keep looking and let you know in You.'); D.orderMode = null; return go(nextOf('order')); }
   if (act === 'buyNone') { D.orderMode = null; return go(nextOf('order')); }
   if (act === 'findOrder') return findOrder();
-  if (act === 'csTerms' || act === 'cs') { const on = a.getAttribute('aria-pressed') !== 'true'; a.setAttribute('aria-pressed', on); if (act === 'csTerms') $('#csGo').disabled = !on; return; }
+  if (act === 'csTerms' || act === 'cs') { const on = a.getAttribute('aria-pressed') !== 'true'; a.setAttribute('aria-pressed', on); if (act === 'csTerms') csOk(on); return; }
+  if (act === 'csGo') { if ($('[data-act=csTerms]').getAttribute('aria-pressed') !== 'true') { $('#csErr').hidden = false; haptic(20); return; } return go(nextOf('consent')); }
   if (act === 'remTog' || act === 'remSet') { D.remind = !D.remind; syncRemind(); return; }
   // Health access: the button opens the system sheet. Either answer moves on, because iOS never says if reading was denied.
   if (act === 'hlGo') { haptic(8); if (D.hl === 'get') { $('#hlGo').textContent = 'Opening the Play Store…'; setTimeout(() => { if (state === 'health') setHealth('android'); }, 900); return; } $('.scr[data-s=health]').scrollTop = 0; $('#hlSheet').classList.add('on'); return; }
-  if (act === 'hlDone') { $('#hlSheet').classList.remove('on'); return setTimeout(() => go(nextOf(state)), 260); }
+  if (act === 'hlDone') { $('#hlSheet').classList.remove('on'); hlAnswer('ok' in a.dataset); return setTimeout(hlNext, 260); }
+  if (act === 'hlNot') { hlAnswer(null); return hlNext(); }
   if (act === 'timesGo') { if (D.remind) { $('#sysAlert').classList.add('on'); return; } return go(nextOf(state)); }
   if (act === 'notifYes') { D.remind = true; D.notifOff = false; syncRemind(); return go(nextOf(state)); }
   if (act === 'notifNo') { D.remind = false; D.notifOff = true; syncRemind(); return go(nextOf(state)); }
   if (act === 'notifOn') { D.remind = true; D.notifOff = false; syncRemind(); syncNotifCard(); return; }
+  if (act === 'hlOpen') { D.hlFrom = state; return go('health'); }
+  if (act === 'hlSnooze') { D.hlSnooze = true; drawNudges(); say('We\'ll ask again in a week. It\'s always in You.'); return; }
+  if (act === 'hlCheckAgain') { setHealthState('checking'); return; }
+  if (act === 'hlSys') { say('Opens Apple Health on the phone.'); return; }
+  if (act === 'mnNote') return openEntry(TODAY, true);
+  if (act === 'enClose') return closeEntry();
+  if (act === 'enSave') return saveEntry();
+  if (act === 'jrOpen') return openEntry(ENT.find(x => String(x.id) === a.dataset.id));
+  if (act === 'jrClear') { D.jrTag = ''; return drawJournal(); }
+  if (act === 'more') { const on = a.getAttribute('aria-expanded') !== 'true'; a.setAttribute('aria-expanded', on); a.firstChild.textContent = on ? 'See less' : 'See more'; $('#sumMore').hidden = !on; return; }
+  if (act === 'useTip') return useTip();
+  if (act === 'mcAfter') { D.mcAfter = D.mcAfter >= 60 ? 15 : D.mcAfter + 15; $('#stMc').textContent = `${D.mcAfter} min after wake-up ›`; return; }
   if (act === 'editName') { $('#nmIn').value = D.name; $('#nameSheet').classList.add('on'); return; }
   if (act === 'closeName') { $('#nameSheet').classList.remove('on'); return; }
   if (act === 'saveName') { setName($('#nmIn').value); $('#nameSheet').classList.remove('on'); return; }
-  if (act === 'claim') return go(nextOf('credit'));
   if (act === 'openSlot') { D.pid = a.dataset.slot === 'quilt' ? 'cloud-cold-comforter-white' : 'cloud-alignment-pillow'; return go('product'); }
   if (act === 'closeSheet') { $('#prodSheet').classList.remove('on'); return; }
   if (act === 'b2s') { setTrack('Back to sleep'); return go('sleep'); }
@@ -1446,18 +1457,13 @@ async function lapse(run) {
 
 /* morning */
 const MOOD = [['Rested', 1, 0, 1, 1], ['Fine', .4, 0, 1, .86], ['Foggy', .4, 0, .4, .86], ['Wired', 0, 1, 1, .74]];
-let moodPicked = false;
 function buildMoods() {
   MOOD.forEach(([n, i, w, op, sz]) => {
     drawPillow(i, w, 0, 0, 0, 0, .8);
     const src = gl && texReady ? canvas.toDataURL() : '';
     const b = document.createElement('button'); b.className = 'md';
     b.innerHTML = `<span class="md-im"><img alt="" src="${src}" style="opacity:${op};transform:scale(${sz})"></span>${n}`;
-    b.addEventListener('click', () => {
-      $$('.md').forEach(x => x.classList.toggle('on', x === b)); moodPicked = true; haptic(10);
-      $('#mnSave').classList.add('show');
-      $('#mnHint').textContent = 'Tap Save when you are ready';
-    });
+    b.dataset.m = n; b.addEventListener('click', () => { haptic(10); TODAY.mood = n; drawCheckin(); });
     $('#moods').appendChild(b);
   });
 }
@@ -1470,10 +1476,187 @@ stage.addEventListener('click', e => {
   const g = b.parentElement;
   if (g.hasAttribute('data-one')) $$('button', g).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
   else { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); }
-  if (g.id === 'mnTags') $('#mnSave').classList.add('show');
+  if (g.id === 'mnTags') { TODAY.tags = onTags('#mnTags'); drawCheckin(); }
 });
-$('#mnSave').addEventListener('click', () => { haptic(14); go('summary'); });
-$('#sumGo').addEventListener('click', () => { haptic(8); go('week'); });
+$('#mnSave').addEventListener('click', () => { haptic(14); TODAY.saved = true; go('summary'); });
+
+/* ---------- journal, summary and sleep data ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const MOODF = { Rested: 'morning', Fine: 'awake', Foggy: 'drowsy', Wired: 'wired' };
+const faceImg = m => `<span class="jf" aria-hidden="true"><img alt="" src="mascots/img/cloud/web/cloud.png?v=c12"><img alt="" src="mascots/img/cloud/web/${MOODF[m]}.png?v=c12"></span>`;
+const TODAY = { id: 't', d: 'Fri, Nov 6', mood: '', tags: [], note: '', saved: false };
+// Sample mornings. Oct 31 and Nov 2 were missed, and the list simply skips them.
+const ENT = [TODAY,
+  { id: 1, d: 'Thu, Nov 5', mood: 'Fine', tags: ['Screen time'], note: 'Watched one more episode. Fell asleep fine after the breathing.' },
+  { id: 2, d: 'Wed, Nov 4', mood: 'Foggy', tags: ['Screen time', 'Racing mind', 'Woke in the night'], note: 'Kept thinking about the Monday review. Up around 3, Back to sleep helped.' },
+  { id: 3, d: 'Tue, Nov 3', mood: 'Rested', tags: [], note: 'Longer out-breath, 10 minutes. Best sleep in a while.' },
+  { id: 4, d: 'Sun, Nov 1', mood: 'Wired', tags: ['Caffeine or a drink', 'Racing mind'], note: '' },
+  { id: 5, d: 'Fri, Oct 30', mood: 'Rested', tags: ['Room temperature'], note: 'Window open. Cooler room.' },
+  { id: 6, d: 'Thu, Oct 29', mood: 'Foggy', tags: ['Restless partner', 'Woke in the night'], note: '' }
+];
+const ENT0 = JSON.parse(JSON.stringify(ENT));
+const onTags = sel => $$(sel + ' button').filter(b => b.classList.contains('on')).map(b => b.textContent);
+const setTags = (sel, t) => $$(sel + ' button').forEach(b => { const on = t.includes(b.textContent); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+function resetToday() { Object.assign(TODAY, { mood: '', tags: [], note: '', saved: false }); D.tipOn = false; ENT0.slice(1).forEach((e, i) => Object.assign(ENT[i + 1], JSON.parse(JSON.stringify(e)))); }
+// The check-in stays open until that evening's wind-down.
+const ciOpen = () => D.tod !== 'night';
+const logged = () => ENT.filter(e => e !== TODAY || e.saved);
+
+function drawCheckin() {
+  $$('.md').forEach(b => { const on = b.dataset.m === TODAY.mood; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  setTags('#mnTags', TODAY.tags);
+  $('#mnNoteT').textContent = TODAY.note || 'Add a note'; $('#mnNote').classList.toggle('has', !!TODAY.note);
+  $('#mnSave').classList.toggle('show', !!TODAY.mood);
+  $('#mnHint').textContent = TODAY.mood ? '' : TODAY.tags.length || TODAY.note ? 'Choose how you slept to save this' : 'One tap to check in';
+}
+function drawToday() {
+  const el = $('#tdCheck');
+  el.innerHTML = TODAY.saved
+    ? `<button class="ck-done" data-act="jrOpen" data-id="t">${faceImg(TODAY.mood)}<span><b>You woke up ${TODAY.mood.toLowerCase()}</b><em>${TODAY.tags.length ? TODAY.tags.join(' · ') : 'In your journal'}</em></span><i>Edit</i></button>`
+    : `<b class="ckin-h">How did you sleep?</b><div class="ck-m">${Object.keys(MOODF).map(m => `<button data-ck="${m}">${faceImg(m)}${m}</button>`).join('')}</div>`;
+}
+$('#tdCheck').addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (!b) return; haptic(10); TODAY.mood = b.dataset.ck; go('morning'); });
+
+let editing = null, noteOnly = false, editMood = '';
+function openEntry(e, only) {
+  if (!e) return; editing = e; noteOnly = !!only; editMood = e.mood;
+  const s = $('#entSheet'); s.classList.toggle('only-note', noteOnly);
+  $('#enH').textContent = noteOnly ? 'Add a note' : e.d; $('#enTx').value = e.note; setTags('#enTags', e.tags); drawEnMood();
+  $('.sheet-box', s).scrollTop = 0; s.classList.add('on'); s.setAttribute('aria-hidden', 'false');
+}
+function drawEnMood() {
+  $('#enMood').innerHTML = editing === TODAY && ciOpen()
+    ? `<div class="ck-m">${Object.keys(MOODF).map(m => `<button data-em="${m}" class="${m === editMood ? 'on' : ''}" aria-pressed="${m === editMood}">${faceImg(m)}${m}</button>`).join('')}</div>`
+    : `<div class="en-fixed">${faceImg(editing.mood)}<span><b>${editing.mood}</b><em>Your mood stays as it was that morning.</em></span></div>`;
+}
+$('#enMood').addEventListener('click', e => { const b = e.target.closest('[data-em]'); if (!b) return; haptic(8); editMood = b.dataset.em; drawEnMood(); });
+$('#enPr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; haptic(5); const t = $('#enTx'); t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + b.textContent; t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
+$('#entSheet').addEventListener('click', e => { if (e.target.id === 'entSheet') closeEntry(); });
+function closeEntry() { const s = $('#entSheet'); s.classList.remove('on'); s.setAttribute('aria-hidden', 'true'); $('#enTx').blur(); }
+function saveEntry() {
+  // A quick prompt with nothing typed after it is not a note.
+  const v = $('#enTx').value.split('\n').filter(l => !/^(On my mind:|What helped:|I woke up because)\s*$/.test(l)).join('\n').trim();
+  editing.note = v; if (!noteOnly) { editing.tags = onTags('#enTags'); editing.mood = editMood; }
+  haptic(12); closeEntry();
+  if (state === 'morning') drawCheckin(); if (state === 'journal') drawJournal(); if (state === 'today') drawToday(); if (state === 'summary') drawSummary();
+}
+
+function drawJournal() {
+  const none = D.jr === 'none', list = none ? [] : logged(), used = [...new Set(list.flatMap(e => e.tags))];
+  const chips = D.jrTag && !used.includes(D.jrTag) ? [...used, D.jrTag] : used, show = D.jrTag ? list.filter(e => e.tags.includes(D.jrTag)) : list;
+  const open = !TODAY.saved && ciOpen() ? `<button class="jr-now" data-go="morning"><span><b>How did you sleep?</b><em>One tap to check in.</em></span><i>Check in</i></button>` : '';
+  const empty = (b, s, btn) => `<div class="jr-empty">${faceImg('Fine')}<b>${b}</b><p>${s}</p>${btn || ''}</div>`;
+  $('#jrBody').innerHTML = open + (!list.length ? empty('Your journal starts with a check-in', "Each morning's mood and notes collect here.")
+    : `<div class="jr-chips" role="group" aria-label="Filter by tag"><button class="${D.jrTag ? '' : 'on'}" data-tag="" aria-pressed="${!D.jrTag}">All</button>${chips.map(t => `<button class="${t === D.jrTag ? 'on' : ''}" data-tag="${t}" aria-pressed="${t === D.jrTag}">${t}</button>`).join('')}</div>`
+    + (show.length ? `<ul class="jr-list">${show.map(e => `<li><button data-act="jrOpen" data-id="${e.id}" aria-label="${e.d}, ${e.mood}. Edit">${faceImg(e.mood)}<span class="jr-t"><span class="jr-d"><b>${e.d}</b><em>${e.mood}</em></span>${e.tags.length ? `<span class="jr-g">${e.tags.slice(0, 3).map(t => `<i>${t}</i>`).join('')}${e.tags.length > 3 ? `<i>+${e.tags.length - 3}</i>` : ''}</span>` : ''}${e.note ? `<span class="jr-n">${esc(e.note)}</span>` : ''}</span></button></li>`).join('')}</ul>`
+      : empty(`No entries tagged ${D.jrTag}`, 'Try another tag or clear the filter.', '<button class="jr-clear" data-act="jrClear">Clear filter</button>')));
+}
+$('#jrBody').addEventListener('click', e => { const b = e.target.closest('[data-tag]'); if (!b) return; haptic(5); const x = $('.jr-chips').scrollLeft; D.jrTag = b.dataset.tag; drawJournal(); $('.jr-chips').scrollLeft = x; });
+$('#jrDemo').addEventListener('click', e => { const b = e.target.closest('[data-jr]'); if (!b) return; haptic(5); D.jr = b.dataset.jr; D.jrTag = ''; $$('#jrDemo button').forEach(x => x.classList.toggle('on', x === b)); drawJournal(); });
+
+// One suggestion for tonight, from a fixed list keyed to the tag (MEL-89). Only the ones the app can do get a button.
+const TIPS = {
+  'Racing mind': ['Try a longer out-breath', 'Five minutes, before the sound starts.', () => { D.pat = 'ext'; D.len = 5; }],
+  Stress: ['Give breathing 10 minutes', 'A little more time to settle before bed.', () => { D.len = 10; }],
+  'Screen time': ['Wind down 15 minutes earlier', 'A head start on putting the phone down.', () => { D.wind -= 15; }],
+  'Restless partner': ['Try a steady sound tonight', 'Noise can cover small movements beside you.', 'sounds'],
+  'Woke in the night': ['Keep Back to sleep close', 'One tap if you wake, and the screen stays dark.', 'sounds'],
+  'Caffeine or a drink': ['Make the last cup a little earlier', 'See if tomorrow feels any different.'],
+  'Room temperature': ['Set the room before you wind down', 'Open a window or turn the heat down a little.'],
+  'Hot flush': ['Keep a light layer in reach', 'So you can change covers without getting up.'],
+  _: ['Same again tonight', 'Breathe, then Slow tide, like last night.'],
+  _low: ['Take tonight a little slower', 'Ten minutes of breathing before Slow tide.', () => { D.len = 10; }]
+};
+const tipNow = () => TIPS[TODAY.saved && TODAY.tags.find(t => TIPS[t])] || (TODAY.saved && ['Foggy', 'Wired'].includes(TODAY.mood) ? TIPS._low : TIPS._);
+function useTip() {
+  const t = tipNow(); if (t[2] === 'sounds') return go('sounds');
+  if (!D.tipOn) { t[2](); D.tipOn = true; $$('.bs-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === (b.parentElement.dataset.k === 'pat' ? D.pat : String(D.len)))); haptic(12); drawSummary(true); }
+}
+let syncT = 0;
+const fact = (t, v, s) => `<div><dt>${t}</dt><dd>${v}</dd><span>${s || '&nbsp;'}</span></div>`;
+const hm = (a, b) => `${a}<small>h</small> ${b}<small>m</small>`, at = (a, b) => `${a}<small> ${b}</small>`;
+function drawSummary(keep) {
+  clearTimeout(syncT);
+  const st = D.sm || ({ phone: 'phone', no: 'missing', empty: 'missing', checking: 'sync' })[D.health] || 'watch';
+  $$('#sumDemo button').forEach(b => b.classList.toggle('on', b.dataset.sm === (st === 'late' ? 'sync' : st)));
+  const wasOpen = keep && $('#sumMore') && !$('#sumMore').hidden;
+  const mood = TODAY.saved
+    ? `<button class="sm-you" data-act="jrOpen" data-id="t">${faceImg(TODAY.mood)}<span><b>You woke up ${TODAY.mood.toLowerCase()}</b><em>${TODAY.tags.join(' · ') || (TODAY.note ? esc(TODAY.note) : 'Add tags or a note')}</em></span><i>Edit</i></button>`
+    : `<button class="sm-you" data-go="morning"><span><b>How did you sleep?</b><em>One tap to check in.</em></span><i>Check in</i></button>`;
+  const t = tipNow(), tip = `<div class="sm-tip"><span>For tonight</span><b>${t[0]}</b><p>${t[1]}</p>${t[2] ? `<button data-act="useTip"${D.tipOn ? ' disabled' : ''}>${t[2] === 'sounds' ? 'Open Sounds' : D.tipOn ? 'Set for tonight' : 'Use tonight'}</button>` : ''}</div>`;
+  const tools = `<h2 class="h-sub">Last night's tools</h2><ul class="tools"><li><b>Box breathing</b><span>5 min</span></li><li><b>Slow tide</b><span>45 min</span></li></ul>`;
+  const li = a => `<ul class="tools">${a.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join('')}</ul>`;
+  const watch = st === 'watch' || st === 'late' || st === 'learn', learn = st === 'learn';
+  const more = `<button class="sm-more" data-act="more" aria-expanded="${!!wasOpen}"><span>${wasOpen ? 'See less' : 'See more'}</span></button><div id="sumMore"${wasOpen ? '' : ' hidden'}>
+    ${watch ? '<h2 class="h-sub">Sleep stages</h2><div class="hyp" id="hyp"></div>' : ''}
+    <h2 class="h-sub">Key moments</h2>${li([['Wound down', '10:02 pm'], ['Fell asleep', '10:31 pm'], ...(watch ? [['Woke for 8 min', '1:06 am']] : []), [watch ? 'Woke, used Back to sleep' : 'Used Back to sleep', '3:12 am'], ['Woke up', '6:05 am']])}
+    ${watch && !learn ? `<h2 class="h-sub">Body signals</h2>${li([['Heart rate', '58 bpm · your usual'], ['HRV', '42 ms · your usual'], ['Breathing rate', '14 a minute · your usual']])}` : ''}
+    ${st === 'phone' ? '<p class="fine">A watch adds wake-ups, sleep stages and body signals.</p>' : ''}
+    <button class="link" data-go="week">See your week ›</button></div>`;
+  const F = {
+    watch: () => fact('Asleep', hm(7, 12), 'usually 7h 05m') + fact('Fell asleep', at('10:31', 'pm'), 'usually 10:43') + fact('Wake-ups', 2, 'usually 3'),
+    learn: () => fact('Asleep', hm(7, 12)) + fact('Fell asleep', at('10:31', 'pm')) + fact('Wake-ups', 2),
+    phone: () => fact('Asleep', hm(7, 12), 'usually 7h 05m') + fact('Fell asleep', at('10:31', 'pm'), 'usually 10:43') + fact('Woke up', at('6:05', 'am'), 'usually 6:10'),
+    partial: () => fact('Asleep', hm(4, 33), 'until 3:12 am') + fact('Fell asleep', at('10:31', 'pm'), 'usually 10:43') + fact('Wake-ups', 1, 'until 3:12 am')
+  };
+  F.late = F.watch;
+  const lead = { watch: 'You fell asleep earlier than your usual.', late: 'You fell asleep earlier than your usual.', learn: 'You slept 7h 12m, with two wake-ups.', phone: 'You fell asleep earlier than your usual.', partial: 'Part of last night came through.' }[st];
+  const h1 = s => `<h1 class="stmt">${s}</h1>`, out = $('#sumBody');
+  if (F[st]) {
+    out.innerHTML = h1(lead) + (st === 'late' ? '<p class="sm-note">Updated just now. Your watch finished syncing.</p>' : st === 'partial' ? '<p class="sm-note">Recording stopped at 3:12 am, so this is only the first part.</p>' : learn ? '<p class="sm-note">Learning your baseline: 3 of 7 nights. Then you\'ll see how each night compares.</p>' : '')
+      + `<dl class="stats">${F[st]()}</dl>` + mood + tools + (st === 'partial' ? '' : more) + tip;
+    buildHyp();
+  } else if (st === 'sync') {
+    out.innerHTML = h1('Your night is on its way') + '<p class="sm-note"><span class="spin" aria-hidden="true"></span>Syncing with Apple Health. It can take a few minutes after you wake.</p>' + mood + tools;
+    syncT = setTimeout(() => { if (state === 'summary' && (D.sm === 'sync' || D.health === 'checking')) { D.sm = 'late'; drawSummary(); } }, 6000);
+  } else if (st === 'missing') {
+    out.innerHTML = h1('No sleep data for last night') + `<p class="sm-note">That's fine. Your check-in still counts.</p>` + mood + tools
+      + `<button class="sm-you" data-go="hdata"><span><b>${D.health === 'no' ? 'Connect Apple Health' : 'Check your sleep data'}</b><em>See when you fell asleep and woke.</em></span><i>Open</i></button>` + tip;
+  } else out.innerHTML = h1('Your first morning is tomorrow') + '<p class="sm-note">Sleep with mellow tonight and check in when you wake.</p><button class="sm-more solid" data-go="evening">See tonight</button>';
+}
+$('#sumDemo').addEventListener('click', e => { const b = e.target.closest('[data-sm]'); if (!b) return; haptic(5); D.sm = b.dataset.sm; drawSummary(); $('.scr[data-s=summary]').scrollTop = 0; });
+
+/* Sleep data (MEL-125) */
+const HD_ROW = { no: 'Not connected', checking: 'Checking…', watch: 'Apple Watch', phone: 'iPhone only', empty: 'Nothing yet' };
+function setHealthState(k) {
+  D.health = k; D.sm = null; clearTimeout(D.hlT); fillSleepRows(); drawNudges(); if (state === 'hdata') drawHealth();
+  if (k === 'checking') D.hlT = setTimeout(() => { if (D.health === 'checking') setHealthState('watch'); }, 3200);
+}
+function hlAnswer(ok) {
+  if (ok === null) { D.hlFresh = !D.hlFrom; if (D.hlFrom) D.hlSnooze = true; return setHealthState('no'); }
+  // Android reports a refusal. iOS never does, so it reads as "nothing yet".
+  if (ok && D.hlFrom) say('Connected. Checking for a watch.');
+  setHealthState(ok ? 'checking' : D.hl === 'android' ? 'no' : 'empty'); if (!ok) D.hlFresh = !D.hlFrom;
+}
+function hlNext() { const f = D.hlFrom; D.hlFrom = null; go(f || nextOf('health')); }
+function fillSleepRows() {
+  const n = D.jr === 'none' ? 0 : logged().length;
+  $('#yoJr').textContent = (n ? `${n} mornings` : 'No entries yet') + ' ›'; $('#yoHd').textContent = $('#stHd').textContent = HD_ROW[D.health] + ' ›';
+}
+function drawNudges() {
+  const off = !['no', 'empty'].includes(D.health) || D.hlSnooze, e = D.health === 'empty';
+  const card = (b, s) => `<b>${b}</b><p>${s}</p><div><button class="go" ${e ? 'data-go="hdata"' : 'data-act="hlOpen"'}>${e ? 'Check' : 'Connect'}</button><button data-act="hlSnooze">Not now</button></div>`;
+  $('#nudgeT').innerHTML = e ? card('No sleep data yet', 'Check that mellow can read Sleep in Apple Health.') : card('See how last night went', 'Connect Apple Health to see when you fell asleep and woke.');
+  $('#nudgeE').innerHTML = e ? card('No sleep data yet', 'Check that mellow can read Sleep in Apple Health.') : card('See tonight in the morning', 'Connect Apple Health before you sleep.');
+  // One card at a time before bed: the reminder card comes first. Never on the night they said Not now.
+  const evOff = off || D.hlFresh || !D.remind;
+  $('#nudgeT').hidden = off; $('#nudgeE').hidden = evOff; stage.toggleAttribute('data-nudge-e', !evOff);
+  if (state === 'evening') POSE.evening();
+}
+function drawHealth() {
+  const k = D.health; $$('#hdDemo button').forEach(b => b.classList.toggle('on', b.dataset.hd === k));
+  const row = (n, on, s) => `<li class="${on ? 'on' : ''}"><b>${n}</b><span>${s}</span></li>`;
+  const list = w => `<ul class="hd-l">${row('Sleep', 1, 'When you fell asleep and woke')}${row('Steps', 1, 'How active your day was')}${row('Heart rate and HRV', w, w ? 'Overnight' : 'Needs a watch')}${row('Breathing rate', w, w ? 'Overnight' : 'Needs a watch')}</ul>`;
+  const top = (b, s, spin) => `<div class="hd-top">${spin ? '<span class="spin" aria-hidden="true"></span>' : `<i class="hd-dot ${k}"></i>`}<div><b>${b}</b><span>${s}</span></div></div>`;
+  $('#hdBody').innerHTML = {
+    no: top('Not connected', 'Your check-ins and sounds still work.') + '<p class="sub">Connect Apple Health and each morning shows when you fell asleep and woke. No watch? Your phone works too.</p><button class="sm-more solid" data-act="hlOpen">Connect Apple Health</button>',
+    checking: top('Checking for a watch', 'This takes a few seconds.', 1),
+    watch: top('Apple Watch', 'Last synced today, 6:20 am') + '<p class="sec-h">What mellow reads</p>' + list(1) + '<button class="link" data-act="hlSys">Change this in Apple Health ›</button>',
+    phone: top('iPhone only', 'Last synced today, 6:20 am') + '<p class="sec-h">What mellow reads</p>' + list(0) + '<p class="fine">Have a watch? Wear it to bed and it shows up here on its own.</p><button class="link" data-act="hlCheckAgain">Check for a watch</button>',
+    empty: top('Nothing yet', 'No sleep data has arrived.') + '<p class="sub">New to sleep tracking? Your first night shows up tomorrow. If not, open Apple Health, go to Sharing, then Apps, then mellow, and turn on Sleep.</p><button class="sm-more solid" data-act="hlSys">Open Apple Health</button><button class="link hd-c" data-act="hlCheckAgain">Check again</button>'
+  }[k];
+}
+$('#hdDemo').addEventListener('click', e => { const b = e.target.closest('[data-hd]'); if (!b) return; haptic(5); D.hlSnooze = D.hlFresh = false; setHealthState(b.dataset.hd); });
 
 /* week */
 // It's Friday morning, so last night was Thursday and matches the summary. The weekend hasn't happened.
@@ -1559,7 +1742,7 @@ async function playBed(run) {
     await wait(280);
   }
 }
-$('#bedGo').addEventListener('click', () => { haptic(8); PT.forEach(n => { n.level = 0; n.el.classList.remove('on'); $$('.dots i', n.el).forEach(d => d.classList.remove('f')); n.s.target(1); n.el.setAttribute('aria-pressed', 'false'); }); $('#pickGo').textContent = 'Skip for now'; $('#pickHint').textContent = '\u00a0'; moodPicked = false; $$('.md, #mnTags button').forEach(x => x.classList.remove('on')); $('#mnSave').classList.remove('show'); $('#mnHint').textContent = 'Choose how you feel'; setDoor(D.door); go('open'); });
+$('#bedGo').addEventListener('click', () => { haptic(8); PT.forEach(n => { n.level = 0; n.el.classList.remove('on'); $$('.dots i', n.el).forEach(d => d.classList.remove('f')); n.s.target(1); n.el.setAttribute('aria-pressed', 'false'); }); $('#pickGo').textContent = 'Skip for now'; $('#pickHint').textContent = '\u00a0'; resetToday(); $$('.md, #mnTags button').forEach(x => x.classList.remove('on')); $('#mnSave').classList.remove('show'); $('#mnHint').textContent = 'Choose how you feel'; setDoor(D.door); go('open'); });
 
 /* ---------- pitch page can jump between chapters ---------- */
 addEventListener('message', e => {
@@ -1597,7 +1780,7 @@ function frame(now) {
   wrap.style.opacity = clamp(S.pa.x);
   covers.style.transform = `translateY(${S.cover.x}px)`;
   // The morning sheet never slides. It fades in and out in place.
-  { const o = clamp(1 + S.morn.x / 1.2); mn.style.transform = 'none'; mn.style.opacity = o; mn.style.visibility = o < .02 ? 'hidden' : 'visible'; }
+  { const o = clamp(1 + S.morn.x / .8); mn.style.transform = 'none'; mn.style.opacity = o; mn.style.visibility = o < .02 ? 'hidden' : 'visible'; }
   $('#dim').style.opacity = clamp(S.dim.x);
   glowEl.style.setProperty('--b', clamp(S.inflate.x, -.05, 1.1).toFixed(3));
   patches.forEach(p => p.el.style.transform = `translate(${p.x.x.toFixed(2)}px,${p.y.x.toFixed(2)}px) scale(${p.s.x.toFixed(4)})`);
@@ -1610,10 +1793,11 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function buildHyp() {
-  const el = $('#hyp'); if (el.childElementCount) return;
+  const el = $('#hyp'); if (!el || el.childElementCount) return;
   // Sample night in the proposed stage colours. Lanes make it readable as a night, not a barcode.
   const K = { a: [0, '#E8866C'], r: [1, '#A99BE6'], l: [2, '#7B6CCB'], d: [3, '#4C4184'] };
-  const SEG = [['a', 14], ['l', 28], ['d', 62], ['l', 30], ['r', 22], ['l', 34], ['d', 48], ['l', 26], ['a', 6], ['r', 34], ['l', 44], ['d', 22], ['l', 30], ['r', 46], ['a', 5], ['l', 30], ['r', 44]];
+  // Adds up to the summary: 10:31 pm to 6:05 am, 22 minutes awake across two wake-ups, 7h 12m asleep.
+  const SEG = [['l', 20], ['d', 55], ['l', 30], ['r', 15], ['l', 35], ['a', 8], ['d', 45], ['l', 28], ['r', 25], ['l', 20], ['a', 14], ['l', 30], ['r', 30], ['l', 25], ['d', 14], ['l', 30], ['r', 30]];
   const tot = SEG.reduce((a, s) => a + s[1], 0), W = 342, L = 46, lane = 26, svg = [];
   ['Awake', 'REM', 'Light', 'Deep'].forEach((n, i) => svg.push(`<text x="0" y="${i * lane + 13}" font-size="12" fill="currentColor" opacity=".7">${n}</text><rect x="${L}" y="${i * lane + 18}" width="${W - L}" height=".5" fill="currentColor" opacity=".14"/>`));
   let x = L, prev = null;
@@ -1623,8 +1807,8 @@ function buildHyp() {
     svg.push(`<rect x="${x.toFixed(1)}" y="${y + 1}" width="${Math.max(w, 2).toFixed(1)}" height="15" rx="3" fill="${col}"/>`);
     x += w; prev = ln;
   });
-  ['10:15 pm', '2:30 am', '7:00 am'].forEach((t, i) => svg.push(`<text x="${i === 0 ? L : i === 1 ? (L + W) / 2 : W}" y="122" font-size="12" text-anchor="${i === 0 ? 'start' : i === 1 ? 'middle' : 'end'}" fill="currentColor" opacity=".7">${t}</text>`));
-  el.innerHTML = `<svg viewBox="0 0 ${W} 126" width="100%" role="img" aria-label="Sleep stages from 10:15 pm to 7:00 am">${svg.join('')}</svg>`;
+  ['10:31 pm', '2:18 am', '6:05 am'].forEach((t, i) => svg.push(`<text x="${i === 0 ? L : i === 1 ? (L + W) / 2 : W}" y="122" font-size="12" text-anchor="${i === 0 ? 'start' : i === 1 ? 'middle' : 'end'}" fill="currentColor" opacity=".7">${t}</text>`));
+  el.innerHTML = `<svg viewBox="0 0 ${W} 126" width="100%" role="img" aria-label="Sleep stages from 10:31 pm to 6:05 am">${svg.join('')}</svg>`;
 }
 if (!gl) { wrap.style.display = 'none'; send({ noGL: 1 }); }
 requestAnimationFrame(frame);
@@ -1633,8 +1817,12 @@ addEventListener('pointerdown', () => { if (A.on) audioInit(); }, true);
 if (params.get('loop')) { S.night.snap(.95); S.pa.snap(1); S.px.snap(195); S.py.snap(320); S.ps.snap(.84); S.cover.snap(H + 60); $('#open').style.display = 'none'; }
 setDoor(params.get('door') || 'dtc');
 setTod(TODS.includes(params.get('tod')) ? params.get('tod') : todNow());
+if (HD_ROW[params.get('health')]) D.health = params.get('health');
+fillSleepRows(); drawNudges();
+// ?resume=about shows someone who closed the app halfway: same step, same answers.
+if (OB.has(params.get('resume'))) { $('#open').style.display = 'none'; setTimeout(() => { go(params.get('resume')); say('Picked up where you left off.'); }, 60); }
 if (params.get('at')) $('#open').style.display = 'none';
-go(params.get('at') || 'open');
+if (!params.get('resume')) go(params.get('at') || 'open');
 window.__mellow = { go, S, drawOpen, cancelOpen, get state() { return state; } };
 
 /* ---------- ?mascot=1: the pillow as a character ---------- */
